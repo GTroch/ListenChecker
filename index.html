@@ -103,7 +103,17 @@ nav .prog b{color:var(--ctl)}
 <style>
 .blocks{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9;overflow-x:auto;margin:10px 0}
 .blocks div{white-space:pre}
-.blocks span{border-radius:5px;padding:2px 7px;color:#fff}
+.blocks div>span{border-radius:5px;padding:3px 7px;color:#fff}
+.sl,.vr,.vd,.rp,.pd{display:inline-block;line-height:1.45;margin:1px 2px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.sl{background:#fff;color:#1b1d22;border-radius:10px;padding:0 7px}
+.vr{background:#f3761d;color:#fff;border-radius:10px;padding:0 7px;border:1px solid #fff9}
+.vd{background:#00000038;color:#fff;border-radius:4px;padding:0 6px;border:1px solid #fff7}.vd::after{content:" ▾";font-size:10px}
+.rp{color:#fff;border-radius:11px;padding:0 6px;border:1px solid #fff9}.rp.l{background:#c9440d}.rp.o{background:#4e9a12}
+.pd{background:#4e9a12;color:#fff;padding:0 15px;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%)}
+.pd .pd{background:#62b81c}
+.shapes{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:15px;margin-top:10px;color:var(--mute)}
+.shapes>span{display:inline-flex;align-items:center;gap:6px}
+.shapes .sl{border:1px solid #9a9a9a}.shapes .vd{background:#c9440d}
 .c-list{background:var(--list)}.c-var{background:var(--var)}.c-ctl{background:#c88f0f}.c-mot{background:var(--mot)}.c-pen{background:var(--pen)}.c-op{background:#3f8f0a}.c-look{background:#8a55d7}.c-evt{background:#b8860b}
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;margin:8px 0 0}
 .legend span{border-radius:5px;padding:2px 8px;color:#fff}
@@ -124,9 +134,10 @@ summary{cursor:pointer;font-weight:600;color:var(--mute);padding:6px 0}
 </style>
 <section id="check"><div class="wrap">
 <h2>Kontrollaufgaben</h2>
-<p class="lead">Kurze Aufgaben zu Zugriff, Einfügen, Löschen und zum Durchlaufen von Listen. Gib die Antwort ein und prüfe sie direkt. Listen schreibst du mit Kommas, z.&nbsp;B. <code>4, 5, 9</code>.</p>
+<p class="lead">Kurze Aufgaben zu Zugriff, Einfügen, Löschen und zum Durchlaufen von Listen. Gib die Antwort ein und prüfe sie direkt. Listen schreibst du mit Kommas, z.&nbsp;B. <code>4, 5, 9</code>. Die Blöcke sehen aus wie in Snap! – die Formen unter der Farblegende zeigen, was welche Form bedeutet.</p>
 <div class="blocks" aria-label="Ausgangsliste"><div><span class="c-var">setze [a] auf</span> <span class="c-list">Liste (Liste 2 13) (Liste 4 9) (Liste 12 7)</span></div></div>
 <div class="legend"><span class="c-list">Listen</span><span class="c-var">Variablen</span><span class="c-ctl">Steuerung</span><span class="c-op">Operatoren</span><span class="c-mot">Bewegung</span><span class="c-pen">Stift</span><span class="c-look">Aussehen</span></div>
+<div class="shapes"><span><span class="pd">(item) &gt; 4</span> Sechseck = Bedingung, liefert wahr oder falsch</span><span><span class="rp l">Länge von …</span> runde Form = liefert einen Wert</span><span><span class="vr">summe</span> Variable</span><span><span class="vd">summe</span> Variable auswählen</span><span><span class="sl">4</span> Eingabefeld</span></div>
 <div class="tasks" id="checkTasks"></div>
 </div></section>
 
@@ -316,7 +327,24 @@ const cat=l=>{const t=l.trim();
  if(/^(Stift|stempeln|wische|setze Stift)/.test(t))return'c-pen';
  if(/^(sage|denke|ziehe Kostüm|wechsle)/.test(t))return'c-look';
  return'c-op'};
-const blocks=ls=>'<div class="blocks">'+ls.map(l=>{const ind=l.match(/^ */)[0];return'<div>'+ind+'<span class="'+cat(l)+'">'+esc(l.trim())+'</span></div>'}).join('')+'</div>';
+const VARS=new Set('item summe wert puls max hoch pm10 i tagMax lauf laeufe punkt positionen strich bild reihe saal platz frei schnitt playlist highscores name punkte pos p r z a ueberschreitungen'.split(' '));
+const OPN={'(':')','[':']','«':'»'};
+const rb=str=>{let i=0;
+ const go=close=>{let out='',buf='';const flush=()=>{out+=esc(buf);buf=''};
+  while(i<str.length){const ch=str[i];
+   if(ch===close){i++;flush();return out}
+   if(OPN[ch]){flush();i++;const st=i,inner=go(OPN[ch]),raw=str.slice(st,i-1).trim();
+    if(ch==='«')out+=`<span class="pd">${inner}</span>`;
+    else if(ch==='[')out+=VARS.has(raw)?`<span class="vd">${inner}</span>`:`<span class="sl">${inner}</span>`;
+    else if(VARS.has(raw))out+=`<span class="vr">${inner}</span>`;
+    else if(/^(Element|Länge|Liste)/.test(raw))out+=`<span class="rp l">${inner}</span>`;
+    else if(/^(\(|Zufallszahl|verbinde)/.test(raw))out+=`<span class="rp o">${inner}</span>`;
+    else out+=`<span class="sl">${inner}</span>`;
+    continue}
+   buf+=ch;i++}
+  flush();return out};
+ return go(null)};
+const blocks=ls=>'<div class="blocks">'+ls.map(l=>{const ind=l.match(/^ */)[0];return'<div>'+ind+'<span class="'+cat(l)+'">'+rb(l.trim())+'</span></div>'}).join('')+'</div>';
 
 /* ---------- Listen-Labor ---------- */
 const svg=$('#svg');let pts=[];
@@ -372,7 +400,7 @@ const CHECK=[
  {q:'Welchen Wert hat <code>Element 1 von (Element 2 von a)</code>?',a:['4'],h:'Zeile 2, Spalte 1.'},
  {q:'Nach <code>füge (Liste 5 1) zu a hinzu</code>: Welchen Wert hat <code>Länge von a</code>?',a:['4'],h:'Die neue zweielementige Liste ist EIN neues Element von a.'},
  {mc:1,q:'Ein Kinosaal wird als Liste von Reihen gespeichert, jede Reihe ist eine Liste von Plätzen. Wie erreichst du Reihe 2, Platz 4?',o:['Element 2 von (Element 4 von saal)','Element 4 von (Element 2 von saal)','Element 6 von saal','Element (2·4) von saal'],a:[1],h:'Außen steht die Reihe (Zeile), innen der Platz (Spalte). Die innere Liste holst du zuerst.'},
- {q:'Welche Zahl sagt die Figur?',code:['setze [summe] auf 0','für jedes (item) in (Liste 3 8 1 6)','  falls <(item) > 4>','    ändere [summe] um (item)','sage (summe)'],a:['14'],h:'Nur 8 und 6 sind größer als 4.'},
+ {q:'Welche Zahl sagt die Figur?',code:['setze [summe] auf 0','für jedes (item) in (Liste 3 8 1 6)','  falls «(item) > 4»','    ändere [summe] um (item)','sage (summe)'],a:['14'],h:'Nur 8 und 6 sind größer als 4.'},
  {q:'Wie sieht die Liste danach aus?',code:['setze [z] auf (Liste 5 2 9)','füge 4 an Stelle 1 von [z] ein','lösche 3 aus [z]'],a:['4,5,9'],h:'Nach dem Einfügen: 4, 5, 2, 9. Dann wird das Element an Stelle 3 gelöscht.'},
  {mc:1,q:'Eine Pulsuhr misst 60 Werte. Warum speicherst du sie in einer Liste statt in 60 Variablen?',o:['Listen brauchen weniger Speicher als Variablen.','Eine Schleife kann alle Werte nacheinander verarbeiten, egal wie viele es sind.','Variablen können keine Zahlen speichern.','Snap! erlaubt höchstens 10 Variablen.'],a:[1],h:'Denk an „für jedes Element“ und an „Länge von“.'},
  {q:'Bubble-Sort: Wie sieht <code>5, 1, 4, 2</code> nach dem ersten vollständigen Durchlauf aus?',a:['1,4,2,5'],h:'5 wandert Schritt für Schritt nach hinten: 1 5 4 2 → 1 4 5 2 → 1 4 2 5.'},
@@ -391,12 +419,12 @@ $('#checkTasks').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tag
 const PZ=[
  {t:'Durchschnittspuls',d:'Die Liste puls enthält Messwerte einer Pulsuhr. Das Skript soll den Durchschnitt berechnen und sagen.',l:['setze [summe] auf 0','für jedes (wert) in (puls)','  ändere [summe] um (wert)','setze [schnitt] auf ((summe) / (Länge von (puls)))','sage (schnitt)']},
  {t:'Mausbewegung abspielen',d:'Die Liste positionen enthält (x y)-Listen. Das Sprite soll die Bewegung nachfahren und dabei eine Linie zeichnen.',l:['gehe zu x: (Element 1 von (Element 1 von positionen)) y: (Element 2 von (Element 1 von positionen))','Stift runter','für i = 2 bis (Länge von (positionen))','  setze [punkt] auf (Element (i) von (positionen))','  gleite 0.2 Sek. zu x: (Element 1 von (punkt)) y: (Element 2 von (punkt))','Stift hoch']},
- {t:'Freie Kinoplätze zählen',d:'saal ist eine Liste von Reihen; in jeder Reihe steht 0 für frei und 1 für belegt. Gezählt werden alle freien Plätze.',l:['setze [frei] auf 0','für jedes (reihe) in (saal)','  für jedes (platz) in (reihe)','    falls <(platz) = 0>','      ändere [frei] um 1','sage (verbinde (frei) [ Plätze frei])']}
+ {t:'Freie Kinoplätze zählen',d:'saal ist eine Liste von Reihen; in jeder Reihe steht 0 für frei und 1 für belegt. Gezählt werden alle freien Plätze.',l:['setze [frei] auf 0','für jedes (reihe) in (saal)','  für jedes (platz) in (reihe)','    falls «(platz) = 0»','      ändere [frei] um 1','sage (verbinde (frei) [ Plätze frei])']}
 ];
 const shuf=a=>{let b;do{b=a.map((x,i)=>i).sort(()=>Math.random()-.5)}while(b.every((x,i)=>x===i));return b};
 const pzState=PZ.map(p=>shuf(p.l));
 const drawPz=k=>{const p=PZ[k],o=pzState[k];const el=$('#pz'+k+' ol');
- el.innerHTML=o.map((li,pos)=>{const line=p.l[li];const ind=line.match(/^ */)[0].length;return`<li><span class="code ${cat(line)}" style="margin-left:${ind*8}px">${esc(line.trim())}</span><button data-k="${k}" data-p="${pos}" data-d="-1" aria-label="nach oben">↑</button><button data-k="${k}" data-p="${pos}" data-d="1" aria-label="nach unten">↓</button></li>`}).join('')};
+ el.innerHTML=o.map((li,pos)=>{const line=p.l[li];const ind=line.match(/^ */)[0].length;return`<li><span class="code ${cat(line)}" style="margin-left:${ind*8}px">${rb(line.trim())}</span><button data-k="${k}" data-p="${pos}" data-d="-1" aria-label="nach oben">↑</button><button data-k="${k}" data-p="${pos}" data-d="1" aria-label="nach unten">↓</button></li>`}).join('')};
 $('#pzs').innerHTML=PZ.map((p,k)=>`<div class="pz${store.solved['p'+k]?' done':''}" id="pz${k}"><h3>${p.t}</h3><p>${p.d}</p><ol></ol><div class="row"><button data-chk="${k}">Reihenfolge prüfen</button><button class="ghost" data-mix="${k}">Neu mischen</button></div><div class="fb"></div></div>`).join('');
 PZ.forEach((p,k)=>drawPz(k));
 $('#pzs').addEventListener('click',e=>{const d=e.target.dataset;
@@ -421,10 +449,10 @@ bInit();
 /* ---------- Snap!-Aufgaben ---------- */
 const ST=[
  {lv:1,t:'Playlist-Shuffle',ctx:'Musik',a:['Lege eine Variable playlist an und fülle sie mit fünf Songtiteln.','Beim Drücken von n fragt das Sprite nach einem neuen Titel und hängt ihn an.','Beim Drücken von z sagt das Sprite einen zufällig gewählten Titel.','Beim Drücken von l wird der zuletzt hinzugefügte Titel gelöscht.'],h:['Für die Zufallsauswahl brauchst du eine Zufallszahl zwischen 1 und der Länge der Liste.','Der zuletzt hinzugefügte Titel steht an Position „Länge von playlist“ – in Snap! gibt es dafür auch die Option „letztes“.'],s:['wenn Taste [z] gedrückt','  sage (Element (Zufallszahl von 1 bis (Länge von (playlist))) von (playlist)) für 2 Sek.','wenn Taste [l] gedrückt','  lösche (Länge von (playlist)) aus [playlist]']},
- {lv:1,t:'Pulswerte auswerten',ctx:'Sport & Medizin',a:['Lege eine Liste puls mit mindestens acht Messwerten an (z. B. 72, 75, 90, 118, 132, 141, 128, 96).','Berechne den Durchschnitt (siehe Puzzle) und den höchsten Wert.','Zähle, wie viele Werte über 120 liegen.'],h:['Für das Maximum: Starte mit dem ersten Element als „bisher größter Wert“ und vergleiche jedes weitere damit.','Zum Zählen brauchst du eine zweite Variable, die bei jedem Treffer um 1 erhöht wird.'],s:['setze [max] auf (Element 1 von (puls))','setze [hoch] auf 0','für jedes (wert) in (puls)','  falls <(wert) > (max)>','    setze [max] auf (wert)','  falls <(wert) > 120>','    ändere [hoch] um 1','sage (verbinde [Max: ] (max) [, über 120: ] (hoch))']},
- {lv:2,t:'Feinstaub-Messstation',ctx:'Umwelt',a:['Die Liste pm10 enthält Tageswerte einer Messstation für 14 Tage.','Ermittle, an welchem Tag (Index!) der höchste Wert gemessen wurde.','Erzeuge eine zweite Liste ueberschreitungen, in die alle Tagesnummern kommen, an denen der Grenzwert 50 überschritten wurde.','Zeichne die Werte mit dem Stift als Balkendiagramm.'],h:['Für den Tag des Maximums brauchst du eine Zählschleife „für i = 1 bis Länge“, damit du den Index kennst.','Balken: Gehe für Tag i zu x = −200 + i·25, y = −150, Stift runter, ändere y um den Messwert, Stift hoch.'],s:['setze [ueberschreitungen] auf (Liste)','setze [tagMax] auf 1','für i = 1 bis (Länge von (pm10))','  falls <(Element (i) von (pm10)) > (Element (tagMax) von (pm10))>','    setze [tagMax] auf (i)','  falls <(Element (i) von (pm10)) > 50>','    füge (i) zu [ueberschreitungen] hinzu']},
+ {lv:1,t:'Pulswerte auswerten',ctx:'Sport & Medizin',a:['Lege eine Liste puls mit mindestens acht Messwerten an (z. B. 72, 75, 90, 118, 132, 141, 128, 96).','Berechne den Durchschnitt (siehe Puzzle) und den höchsten Wert.','Zähle, wie viele Werte über 120 liegen.'],h:['Für das Maximum: Starte mit dem ersten Element als „bisher größter Wert“ und vergleiche jedes weitere damit.','Zum Zählen brauchst du eine zweite Variable, die bei jedem Treffer um 1 erhöht wird.'],s:['setze [max] auf (Element 1 von (puls))','setze [hoch] auf 0','für jedes (wert) in (puls)','  falls «(wert) > (max)»','    setze [max] auf (wert)','  falls «(wert) > 120»','    ändere [hoch] um 1','sage (verbinde [Max: ] (max) [, über 120: ] (hoch))']},
+ {lv:2,t:'Feinstaub-Messstation',ctx:'Umwelt',a:['Die Liste pm10 enthält Tageswerte einer Messstation für 14 Tage.','Ermittle, an welchem Tag (Index!) der höchste Wert gemessen wurde.','Erzeuge eine zweite Liste ueberschreitungen, in die alle Tagesnummern kommen, an denen der Grenzwert 50 überschritten wurde.','Zeichne die Werte mit dem Stift als Balkendiagramm.'],h:['Für den Tag des Maximums brauchst du eine Zählschleife „für i = 1 bis Länge“, damit du den Index kennst.','Balken: Gehe für Tag i zu x = −200 + i·25, y = −150, Stift runter, ändere y um den Messwert, Stift hoch.'],s:['setze [ueberschreitungen] auf (Liste)','setze [tagMax] auf 1','für i = 1 bis (Länge von (pm10))','  falls «(Element (i) von (pm10)) > (Element (tagMax) von (pm10))»','    setze [tagMax] auf (i)','  falls «(Element (i) von (pm10)) > 50»','    füge (i) zu [ueberschreitungen] hinzu']},
  {lv:2,t:'Lauftagebuch als Tabelle',ctx:'Sport',a:['Speichere jeden Lauf als Liste (Datum Kilometer Minuten) in der Liste laeufe – also eine Liste von Listen.','Lass dir die Liste als Tabelle anzeigen (Rechtsklick auf die Listenanzeige).','Berechne die Gesamtkilometer.','Ergänze jede Zeile um eine vierte Spalte: die Pace in Minuten pro Kilometer.'],h:['Gesamtkilometer: Durchlaufe laeufe; für jeden Lauf brauchst du Element 2 von lauf.','Eine Spalte ergänzt du mit „füge (Minuten / Kilometer) zu lauf hinzu“ – lauf ist die innere Liste.'],s:['setze [summe] auf 0','für jedes (lauf) in (laeufe)','  ändere [summe] um (Element 2 von (lauf))','  füge ((Element 3 von (lauf)) / (Element 2 von (lauf))) zu (lauf) hinzu','sage (verbinde (summe) [ km gesamt])']},
- {lv:2,t:'Highscore-Tabelle',ctx:'Spiele',a:['highscores ist eine Liste von Einträgen (Name Punkte), absteigend nach Punkten sortiert.','Schreibe einen eigenen Block „trage (name) mit (punkte) ein“, der den neuen Eintrag an der richtigen Stelle einfügt (sortiertes Einfügen!).','Die Tabelle soll nie mehr als 5 Einträge haben.'],h:['Suche die erste Position, deren Punkte kleiner sind als die neuen Punkte. Gibt es keine, kommt der Eintrag ans Ende.','Nach dem Einfügen: Falls Länge > 5, lösche das letzte Element.'],s:['setze [pos] auf ((Länge von (highscores)) + 1)','für i = 1 bis (Länge von (highscores))','  falls <<(Element 2 von (Element (i) von (highscores))) < (punkte)> und <(pos) > (Länge von (highscores))>>','    setze [pos] auf (i)','füge (Liste (name) (punkte)) an Stelle (pos) von [highscores] ein','falls <(Länge von (highscores)) > 5>','  lösche (letztes) aus [highscores]']},
+ {lv:2,t:'Highscore-Tabelle',ctx:'Spiele',a:['highscores ist eine Liste von Einträgen (Name Punkte), absteigend nach Punkten sortiert.','Schreibe einen eigenen Block „trage (name) mit (punkte) ein“, der den neuen Eintrag an der richtigen Stelle einfügt (sortiertes Einfügen!).','Die Tabelle soll nie mehr als 5 Einträge haben.'],h:['Suche die erste Position, deren Punkte kleiner sind als die neuen Punkte. Gibt es keine, kommt der Eintrag ans Ende.','Nach dem Einfügen: Falls Länge > 5, lösche das letzte Element.'],s:['setze [pos] auf ((Länge von (highscores)) + 1)','für i = 1 bis (Länge von (highscores))','  falls ««(Element 2 von (Element (i) von (highscores))) < (punkte)» und «(pos) > (Länge von (highscores))»»','    setze [pos] auf (i)','füge (Liste (name) (punkte)) an Stelle (pos) von [highscores] ein','falls «(Länge von (highscores)) > 5»','  lösche (letztes) aus [highscores]']},
  {lv:3,t:'Kinosaal-Reservierung',ctx:'Alltag',a:['Erzeuge saal als 5 × 8-Tabelle: 5 Reihen mit je 8 Plätzen, alle 0 (frei).','Ein Klick auf einen Platz-Klon reserviert ihn: Der Wert wird durch 1 ersetzt und das Kostüm wechselt.','Zeige jederzeit die Zahl freier Plätze an (siehe Puzzle).','Profi: Finde automatisch zwei nebeneinanderliegende freie Plätze.'],h:['Erzeugen: Zwei verschachtelte Schleifen – außen 5-mal eine leere Reihe anlegen, innen 8-mal 0 anhängen, dann die Reihe an saal anhängen.','Ersetzen: ersetze Element (platz) von (Element (reihe) von saal) durch 1. Jeder Klon merkt sich reihe und platz in „nur für dieses Objekt“-Variablen.'],s:['setze [saal] auf (Liste)','wiederhole 5 mal','  setze [reihe] auf (Liste)','  wiederhole 8 mal','    füge 0 zu [reihe] hinzu','  füge (reihe) zu [saal] hinzu','ersetze Element (p) von (Element (r) von (saal)) durch 1']},
  {lv:3,t:'Malprogramm mit Rückgängig',ctx:'Kreativ',a:['Solange die Maustaste gedrückt ist, wird alle 0,05 Sekunden die Mausposition in der Liste strich gespeichert.','Beim Loslassen kommt der fertige strich als Element in die Liste bild (Liste von Listen von Listen!).','Taste z (Rückgängig) löscht den letzten Strich und zeichnet das ganze Bild aus der Liste neu.'],h:['Neu zeichnen heißt: Bühne wischen, dann für jeden strich in bild zum ersten Punkt gehen, Stift runter, alle Punkte anfahren, Stift hoch.','Achtung: Setze strich nach dem Speichern auf eine NEUE leere Liste – sonst zeigen alle Elemente von bild auf dieselbe Liste.'],s:['wenn Taste [z] gedrückt','  lösche (letztes) aus [bild]','  wische','  für jedes (strich) in (bild)','    gehe zu x: (Element 1 von (Element 1 von (strich))) y: (Element 2 von (Element 1 von (strich)))','    Stift runter','    für jedes (punkt) in (strich)','      gehe zu x: (Element 1 von (punkt)) y: (Element 2 von (punkt))','    Stift hoch']}
 ];
