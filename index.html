@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listen in Snap! – Übungen und Abschlussprojekte</title>
+<meta name="claude:search" content="Interaktive Lernplattform für Informatik in der Oberstufe zum Thema Listen und Listen von Listen in Snap!. Schülerinnen und Schüler lösen Kontrollaufgaben, Puzzles zum Ordnen von Blöcken, einen Bubble-Sort-Simulator und offene Snap!-Aufgaben mit gestuften Hilfen, wählen danach ein Abschlussprojekt für ein Referat und finden Plattformen zum Veröffentlichen von Snap!-Projekten. Dunkle Kopfzeile, farbige Blöcke im Stil von Snap!.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181d);--panel:light-dark(#f3f1ec,#20232a);--line:light-dark(#dedad2,#343842);--ink:light-dark(#1b1d22,#eceae6);--mute:light-dark(#5b5f69,#a9adb6);--list:#d94d11;--var:#f3761d;--ctl:#e6a822;--mot:#4a6cd4;--pen:#00a178;--op:#62c213;--ok:light-dark(#1d7f3c,#5fd38a);--bad:light-dark(#b3261e,#ff8a80);--head:#1d2027}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+a{color:light-dark(#b33d0a,#ff9a5c)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",monospace;font-size:.88em}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;min-height:44px;background:var(--list);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ctl);outline-offset:2px}
+input,select,textarea{border:2px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--bg);color:var(--ink);min-height:44px}
+.lead{font-size:19px;color:var(--mute);max-width:70ch}
+.sample{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:10;background:var(--head);color:#fff}
+nav .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-block:8px}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;font-weight:600;flex:none}
+nav a:hover{background:#ffffff1a}
+nav .prog{margin-left:auto;flex:none;font-size:14px;color:#cfd2d8;white-space:nowrap}
+nav .prog b{color:var(--ctl)}
+</style>
+<nav aria-label="Abschnitte"><div class="wrap">
+<a href="#labor">Listen-Labor</a><a href="#check">Kontrollaufgaben</a><a href="#puzzle">Block-Puzzles</a><a href="#bubble">Bubble-Sort</a><a href="#snap">Snap!-Aufgaben</a><a href="#projekte">Abschlussprojekte</a><a href="#referat">Referat</a><a href="#hosting">Veröffentlichen</a>
+<span class="prog">Gelöst: <b id="progN">0</b> / <span id="progT">0</span></span>
+</div></nav>
+
+<style>
+#labor{background:var(--head);color:#eceae6;padding-top:40px}
+#labor h1{font-size:clamp(34px,5vw,52px);color:#fff;max-width:18ch}
+#labor .lead{color:#b9bcc4}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;margin-top:24px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#fff;border-radius:12px;position:relative;aspect-ratio:4/3;overflow:hidden;cursor:crosshair;touch-action:none}
+.stage svg{width:100%;height:100%;display:block}
+.stage .tip{position:absolute;left:12px;top:10px;font-size:14px;color:#555;pointer-events:none}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ctrls .ghost{color:#fff;border-color:#4a4f5a}
+.tbl{background:#2a2e36;border-radius:12px;padding:14px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.tbl .cap{font-family:"Source Sans 3",sans-serif;color:#b9bcc4;font-size:14px;margin-bottom:8px}
+.tbl table{border-collapse:collapse;width:100%}
+.tbl th,.tbl td{border:1px solid #444a55;padding:4px 8px;text-align:right}
+.tbl th{color:#b9bcc4;font-weight:400}
+.tbl .box{max-height:260px;overflow:auto}
+.blk{display:inline-block;background:var(--list);color:#fff;border-radius:6px;padding:2px 8px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.say{margin-top:10px;font-size:15px;color:#dfe1e5}
+</style>
+<section id="labor"><div class="wrap">
+<h1>Listen sinnvoll einsetzen</h1>
+<p class="lead">Klicke in die Bühne: Jeder Klick hängt eine zweielementige Liste <span class="blk">(x y)</span> an die Liste <b>positionen</b> an. Rechts siehst du sie wie in Snap! in der Tabellenansicht – eine Zeile pro Element der äußeren Liste, eine Spalte pro Element der inneren Liste.</p>
+<div class="hero">
+ <div>
+  <div class="stage" id="stage"><span class="tip" id="tip">Klicke hier, um Positionen aufzuzeichnen</span><svg id="svg" viewBox="-240 -180 480 360" aria-label="Bühne"></svg></div>
+  <div class="ctrls"><button id="play">▶ Abspielen</button><button class="ghost" id="undo">Letztes Element löschen</button><button class="ghost" id="clr">Liste leeren</button></div>
+ </div>
+ <div class="tbl">
+  <div class="cap">Variable <b style="color:#fff">positionen</b> – Länge: <b id="len" style="color:var(--ctl)">0</b></div>
+  <div class="box"><table><thead><tr><th></th><th>A (x)</th><th>B (y)</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="say" id="say">Tipp: Wie greifst du auf die y-Koordinate des dritten Punkts zu? → <code>Element 2 von (Element 3 von positionen)</code></div>
+ </div>
+</div>
+</div></section>
+
+<style>
+.blocks{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9;overflow-x:auto;margin:10px 0}
+.blocks div{white-space:pre}
+.blocks span{border-radius:5px;padding:2px 7px;color:#fff}
+.c-list{background:var(--list)}.c-var{background:var(--var)}.c-ctl{background:#c88f0f}.c-mot{background:var(--mot)}.c-pen{background:var(--pen)}.c-op{background:#3f8f0a}.c-look{background:#8a55d7}.c-evt{background:#b8860b}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;margin:8px 0 0}
+.legend span{border-radius:5px;padding:2px 8px;color:#fff}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:20px}
+.task{border:2px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.task.done{border-color:var(--ok)}
+.task .n{font-family:Rubik;font-weight:600;color:var(--list);font-size:14px}
+.task p{margin:.3em 0 .6em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 140px}
+.fb{margin-top:8px;font-weight:600;min-height:1.4em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.opts{display:grid;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.opts input{min-height:auto;margin-top:5px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--mute);padding:6px 0}
+</style>
+<section id="check"><div class="wrap">
+<h2>Kontrollaufgaben</h2>
+<p class="lead">Kurze Aufgaben zu Zugriff, Einfügen, Löschen und zum Durchlaufen von Listen. Gib die Antwort ein und prüfe sie direkt. Listen schreibst du mit Kommas, z.&nbsp;B. <code>4, 5, 9</code>.</p>
+<div class="blocks" aria-label="Ausgangsliste"><div><span class="c-var">setze [a] auf</span> <span class="c-list">Liste (Liste 2 13) (Liste 4 9) (Liste 12 7)</span></div></div>
+<div class="legend"><span class="c-list">Listen</span><span class="c-var">Variablen</span><span class="c-ctl">Steuerung</span><span class="c-op">Operatoren</span><span class="c-mot">Bewegung</span><span class="c-pen">Stift</span><span class="c-look">Aussehen</span></div>
+<div class="tasks" id="checkTasks"></div>
+</div></section>
+
+<style>
+#puzzle{background:var(--panel)}
+.pz{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:18px}
+.pz.done{border-color:var(--ok)}
+.pz ol{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.pz li{display:flex;gap:6px;align-items:center;border-radius:8px;padding:4px;background:var(--panel)}
+.pz li.ok{outline:2px solid var(--ok)}
+.pz li.bad{outline:2px dashed var(--bad)}
+.pz li .code{flex:1;font-family:"JetBrains Mono",monospace;font-size:14px;white-space:pre;overflow-x:auto;padding:6px 8px;border-radius:6px;color:#fff}
+.pz li button{min-height:40px;min-width:40px;padding:4px 10px;background:var(--head)}
+</style>
+<section id="puzzle"><div class="wrap">
+<h2>Block-Puzzles</h2>
+<p class="lead">Die Blöcke eines Skripts sind durcheinandergeraten. Bringe sie mit ↑ und ↓ in die richtige Reihenfolge. Die Einrückung zeigt dir, welche Blöcke in einer Schleife oder Verzweigung stecken.</p>
+<div id="pzs"></div>
+</div></section>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:18px}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.bars{display:flex;align-items:flex-end;gap:8px;height:240px;padding:12px;background:var(--panel);border-radius:12px;border:1px solid var(--line)}
+.bar{flex:1;background:var(--mot);border-radius:6px 6px 0 0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:700;padding-top:4px;transition:height .25s}
+.bar.cmp{background:var(--ctl);color:#1b1d22}.bar.sw{background:var(--list)}.bar.fix{background:var(--pen)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stats div{background:var(--panel);border-radius:10px;padding:10px;text-align:center}
+.stats b{display:block;font-family:Rubik;font-size:30px;color:var(--list)}
+.log{font-size:15px;color:var(--mute);min-height:3em}
+</style>
+<section id="bubble"><div class="wrap">
+<h2>Bubble-Sort Schritt für Schritt</h2>
+<p class="lead">Bubble-Sort vergleicht immer zwei Nachbarn und vertauscht sie, wenn sie falsch herum stehen. Nach jedem Durchlauf steht das größte noch unsortierte Element ganz hinten. Gib eine eigene Liste ein und sage den nächsten Schritt voraus, bevor du klickst.</p>
+<div class="sim">
+ <div>
+  <div class="row"><input id="bIn" value="7, 3, 9, 1, 5" aria-label="Liste zum Sortieren"><button class="ghost" id="bNew">Übernehmen</button></div>
+  <div class="bars" id="bars" style="margin-top:12px"></div>
+  <div class="ctrls"><button id="bStep">Nächster Vergleich</button><button class="ghost" id="bPass">Ganzer Durchlauf</button><button class="ghost" id="bAll">Bis zum Ende</button></div>
+ </div>
+ <div>
+  <div class="stats"><div><b id="sP">1</b>Durchlauf</div><div><b id="sC">0</b>Vergleiche</div><div><b id="sS">0</b>Vertauschungen</div></div>
+  <p class="log" id="bLog">Gelb = wird verglichen, Rot = wurde vertauscht, Grün = steht sicher an seinem Platz.</p>
+  <div class="task" id="bQ"><div class="n">Vorhersage</div><p>Wie viele Vertauschungen braucht Bubble-Sort insgesamt für die Liste <code>7, 3, 9, 1, 5</code>? Überlege zuerst, dann lass den Simulator laufen.</p><div class="row"><input id="bAns" inputmode="numeric" aria-label="Anzahl Vertauschungen"><button id="bChk">Prüfen</button></div><div class="fb" id="bFb"></div>
+  <details><summary>Und die Verbesserung?</summary><p>Der Simulator bricht ab, sobald ein Durchlauf ohne eine einzige Vertauschung bleibt – genau die Verbesserung von info-am-gym.de. Probiere <code>1, 2, 3, 5, 4</code>: Wie viele Durchläufe braucht es mit und wie viele ohne diese Verbesserung?</p></details></div>
+ </div>
+</div>
+</div></section>
+
+<style>
+#snap{background:var(--panel)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filters button{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.filters button[aria-pressed=true]{background:var(--head);color:#fff;border-color:var(--head)}
+.st{background:var(--bg);border-radius:12px;border:1px solid var(--line);padding:18px 20px;margin-top:14px}
+.st header{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.st .lv{color:var(--ctl);font-size:18px;letter-spacing:2px}
+.st .ctx{font-size:14px;color:var(--mute)}
+.st ol{padding-left:22px;margin:.4em 0}
+.st li{margin:.2em 0}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:8px}
+.chk input{min-height:auto;width:20px;height:20px}
+</style>
+<section id="snap"><div class="wrap">
+<h2>Snap!-Aufgaben am PC</h2>
+<p class="lead">Jetzt programmierst du selbst. Öffne <a href="https://snap.berkeley.edu/snap/snap.html#lang:de">Snap! auf Deutsch</a>, bearbeite die Aufgabe und exportiere dein Projekt am Ende als XML-Datei (Datei-Menü → „Projekt exportieren“) in deinen OneDrive-Ordner. Hilfen öffnest du nur, wenn du feststeckst – zuerst Hilfe 1.</p>
+<div class="filters" id="lvF" role="group" aria-label="Niveau filtern"><button aria-pressed="true" data-l="0">Alle</button><button aria-pressed="false" data-l="1">★ Einstieg</button><button aria-pressed="false" data-l="2">★★ Standard</button><button aria-pressed="false" data-l="3">★★★ Profi</button></div>
+<div id="snapTasks"></div>
+</div></section>
+
+<style>
+#projekte .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.pj{border:2px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.pj h3{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;border-radius:20px;padding:2px 10px;background:var(--panel);border:1px solid var(--line)}
+.tag.l{background:var(--list);color:#fff;border-color:var(--list)}
+.meter{display:flex;gap:3px;align-items:center;font-size:13px;color:var(--mute)}
+.meter i{width:18px;height:8px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--list)}
+.pj p{margin:.2em 0}
+.pj .lk{margin-top:auto;padding-top:6px}
+</style>
+<section id="projekte"><div class="wrap">
+<h2>Abschlussprojekte</h2>
+<p class="lead">Auf <a href="https://info-am-gym.de/algo/6_projekte.html">info-am-gym.de</a> findest du zehn Projektideen. Wähle eines aus, baue es nach und entwickle es weiter – daraus entsteht dein Referat. Der Balken zeigt, wie stark das Projekt auf Listen setzt.</p>
+<div class="filters" id="pjF" role="group" aria-label="Projekte filtern"></div>
+<div class="grid" id="pjGrid"></div>
+</div></section>
+
+<style>
+#referat{background:var(--head);color:#eceae6}
+#referat h2,#referat h3{color:#fff}
+#referat .lead{color:#b9bcc4}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:#2a2e36;border-radius:12px;padding:14px;border-top:5px solid var(--list)}
+.steps b{display:block;font-family:Rubik;font-size:18px;color:#fff;margin-bottom:4px}
+.steps small{color:var(--ctl);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:#2a2e36;border-radius:12px;padding:18px 20px}
+.agenda{display:grid;gap:6px;margin-top:8px}
+.agenda .r{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:15px}
+.agenda .t{height:10px;border-radius:5px;background:var(--list)}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.form input,.form select,.form textarea{background:#1d2027;color:#eceae6;border-color:#4a4f5a}
+.form textarea{min-height:72px;resize:vertical}
+.rub label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #3a3f4a;font-size:15px}
+.rub input{min-height:auto;width:20px;height:20px;margin-top:2px;flex:none}
+.rub .pt{margin-left:auto;color:var(--ctl);font-weight:700;white-space:nowrap}
+.total{font-family:Rubik;font-size:26px;color:#fff;margin-top:10px}
+#referat .ghost{color:#fff;border-color:#4a4f5a}
+#referat .sample{color:#9da1aa}
+</style>
+<section id="referat"><div class="wrap">
+<h2>Vom Projekt zum Referat</h2>
+<p class="lead">Du stellst dein weiterentwickeltes Projekt mündlich vor. Im Mittelpunkt stehen drei Fragen: Was macht das Programm? Wie sind die Daten in Listen organisiert? Was hast du selbst verbessert oder ergänzt?</p>
+<div class="steps" id="steps"></div>
+<p class="sample">Zeitrahmen ist ein Vorschlag – die Lehrkraft legt Termine und Referatsdauer fest.</p>
+<div class="two">
+ <div class="card">
+  <h3>Aufbau des Referats</h3>
+  <p class="sample">Beispiel für ca. 10 Minuten plus Fragen</p>
+  <div class="agenda" id="agenda"></div>
+  <h3 style="margin-top:22px">Leitfragen zu deinem Projekt</h3>
+  <div id="lf" style="font-size:15px">Wähle rechts im Steckbrief dein Projekt – dann erscheinen hier passende Leitfragen.</div>
+ </div>
+ <div class="card">
+  <h3>Projekt-Steckbrief</h3>
+  <p class="sample">Wird nur in diesem Browser gespeichert. Mit „Kopieren“ übernimmst du den Text in Word oder Teams.</p>
+  <div class="form" id="form">
+   <label>Projekt<select id="fP"></select></label>
+   <label>Was soll mein Programm am Ende können?<textarea id="fZ"></textarea></label>
+   <label>Welche Listen verwende ich – und was steht in einem Element?<textarea id="fL" placeholder="z. B. positionen: Liste von (x y)-Listen"></textarea></label>
+   <label>Meine eigene Weiterentwicklung<textarea id="fW"></textarea></label>
+   <label>Bezug zur echten Welt (Technik, Gesellschaft, Datenschutz)<textarea id="fG"></textarea></label>
+   <label>Quellen<textarea id="fQ"></textarea></label>
+   <div class="row"><button id="copy">Steckbrief kopieren</button><span id="copyFb" class="sample"></span></div>
+  </div>
+ </div>
+</div>
+<div class="card" style="margin-top:24px">
+ <h3>Checkliste vor dem Referat</h3>
+ <div class="rub" id="rub"></div>
+ <div class="total">Erfüllt: <span id="rubT">0</span> von <span id="rubM">0</span> Punkten</div>
+ <p class="sample">Selbstcheck als Orientierung, keine Note.</p>
+</div>
+</div></section>
+
+<style>
+.hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:16px}
+.h{border:2px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.h h3{margin:0}
+.h .k{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.h .k b{color:var(--mute);font-weight:600}
+.note{border-left:6px solid var(--ctl);background:var(--panel);padding:14px 18px;border-radius:8px;margin-top:22px}
+footer{padding:30px 0;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section id="hosting"><div class="wrap">
+<h2>Snap!-Projekte im Netz veröffentlichen</h2>
+<p class="lead">Für dein Referat kannst du dein Projekt direkt aus dem Browser vorführen. Diese frei zugänglichen Plattformen eignen sich dafür – vom offiziellen Snap!-Server bis zu Varianten mit Netzwerk- oder Stickfunktionen.</p>
+<div class="hs" id="hs"></div>
+<div class="note"><b>Datenschutz zuerst:</b> Im Unterricht speichern wir Projekte als XML-Datei in OneDrive bzw. Teams – dafür brauchst du kein Konto. Wer ein Projekt öffentlich zeigen will, spricht das vorher mit der Lehrkraft ab, nutzt einen Benutzernamen ohne Klarnamen und veröffentlicht keine Fotos, Stimmen oder persönlichen Daten.</div>
+</div></section>
+
+<footer><div class="wrap">Grundlage: Kapitel „Komplexere Listen“, „Übungen und Miniprojekte“ und „Projekte“ von <a href="https://info-am-gym.de/algo/">info-am-gym.de</a> · Informatik 11 (spät beginnend), Aventinus-Gymnasium Burghausen</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={};try{store=JSON.parse(localStorage.getItem('listen-plattform-v1')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('listen-plattform-v1',JSON.stringify(store))}catch(e){}};
+store.solved=store.solved||{};
+const updProg=()=>{$('#progN').textContent=Object.keys(store.solved).length};
+const solve=id=>{store.solved[id]=1;save();updProg()};
+
+/* Snap!-Blöcke einfärben */
+const cat=l=>{const t=l.trim();
+ if(/^(wenn|Wenn)/.test(t))return'c-evt';
+ if(/^(setze|ändere|zeige Variable)/.test(t))return'c-var';
+ if(/^(füge|lösche|ersetze)/.test(t))return'c-list';
+ if(/^(für|wiederhole|falls|sonst|warte|stoppe|berichte)/.test(t))return'c-ctl';
+ if(/^(gehe|gleite|drehe|zeige Richtung)/.test(t))return'c-mot';
+ if(/^(Stift|stempeln|wische|setze Stift)/.test(t))return'c-pen';
+ if(/^(sage|denke|ziehe Kostüm|wechsle)/.test(t))return'c-look';
+ return'c-op'};
+const blocks=ls=>'<div class="blocks">'+ls.map(l=>{const ind=l.match(/^ */)[0];return'<div>'+ind+'<span class="'+cat(l)+'">'+esc(l.trim())+'</span></div>'}).join('')+'</div>';
+
+/* ---------- Listen-Labor ---------- */
+const svg=$('#svg');let pts=[];
+const drawLab=(n=pts.length,cur)=>{
+ let h='<rect x="-240" y="-180" width="480" height="360" fill="#fff"/>';
+ for(let x=-200;x<=200;x+=40)h+=`<line x1="${x}" y1="-180" x2="${x}" y2="180" stroke="#eee"/>`;
+ for(let y=-160;y<=160;y+=40)h+=`<line x1="-240" y1="${y}" x2="240" y2="${y}" stroke="#eee"/>`;
+ const vis=pts.slice(0,n);
+ if(vis.length>1)h+=`<polyline points="${vis.map(p=>p[0]+','+(-p[1])).join(' ')}" fill="none" stroke="#00a178" stroke-width="3"/>`;
+ pts.forEach((p,i)=>{h+=`<circle cx="${p[0]}" cy="${-p[1]}" r="${i<n?7:5}" fill="${i<n?'#d94d11':'#f3b08f'}"/><text x="${p[0]+9}" y="${-p[1]-8}" font-size="12" fill="#333">${i+1}</text>`});
+ if(cur)h+=`<circle cx="${cur[0]}" cy="${-cur[1]}" r="11" fill="none" stroke="#4a6cd4" stroke-width="4"/>`;
+ svg.innerHTML=h;
+ $('#rows').innerHTML=pts.map((p,i)=>`<tr${i===n-1&&cur?' style="background:#4a6cd455"':''}><th>${i+1}</th><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')||'<tr><td colspan="3" style="text-align:center;color:#8a8f99">leere Liste</td></tr>';
+ $('#len').textContent=pts.length;
+ $('#tip').style.display=pts.length?'none':'block';
+};
+$('#stage').addEventListener('pointerdown',e=>{const r=svg.getBoundingClientRect();const x=Math.round((e.clientX-r.left)/r.width*480-240),y=Math.round(180-(e.clientY-r.top)/r.height*360);pts.push([x,y]);drawLab();
+ if(pts.length>=3)$('#say').innerHTML=`<code>Element 2 von (Element 3 von positionen)</code> liefert gerade <b style="color:#f3761d">${pts[2][1]}</b>.`});
+$('#undo').onclick=()=>{pts.pop();drawLab()};
+$('#clr').onclick=()=>{pts=[];drawLab()};
+let playing=0;
+$('#play').onclick=()=>{if(playing||pts.length<2)return;playing=1;let i=1;drawLab(1,pts[0]);
+ const t=setInterval(()=>{i++;drawLab(i,pts[i-1]);if(i>=pts.length){clearInterval(t);playing=0;setTimeout(()=>drawLab(),500)}},450)};
+[[-150,60],[-60,120],[40,30],[150,90]].forEach(p=>pts.push(p));drawLab();
+
+/* ---------- Kontrollaufgaben ---------- */
+const norm=s=>String(s).toLowerCase().replace(/[\[\]()\s]/g,'').replace(/;/g,',');
+const CHECK=[
+ {q:'Was liefert <code>Element 2 von (Element 3 von a)</code>?',a:['7'],h:'Zuerst die innere Liste holen: Element 3 von a ist (12 7).'},
+ {q:'Was liefert <code>Länge von a</code>?',a:['3'],h:'Gezählt werden nur die Elemente der äußeren Liste – also die Zeilen der Tabelle.'},
+ {q:'Welchen Wert hat <code>Element 1 von (Element 2 von a)</code>?',a:['4'],h:'Zeile 2, Spalte 1.'},
+ {q:'Nach <code>füge (Liste 5 1) zu a hinzu</code>: Welchen Wert hat <code>Länge von a</code>?',a:['4'],h:'Die neue zweielementige Liste ist EIN neues Element von a.'},
+ {mc:1,q:'Ein Kinosaal wird als Liste von Reihen gespeichert, jede Reihe ist eine Liste von Plätzen. Wie erreichst du Reihe 2, Platz 4?',o:['Element 2 von (Element 4 von saal)','Element 4 von (Element 2 von saal)','Element 6 von saal','Element (2·4) von saal'],a:[1],h:'Außen steht die Reihe (Zeile), innen der Platz (Spalte). Die innere Liste holst du zuerst.'},
+ {q:'Welche Zahl sagt die Figur?',code:['setze [summe] auf 0','für jedes (item) in (Liste 3 8 1 6)','  falls <(item) > 4>','    ändere [summe] um (item)','sage (summe)'],a:['14'],h:'Nur 8 und 6 sind größer als 4.'},
+ {q:'Wie sieht die Liste danach aus?',code:['setze [z] auf (Liste 5 2 9)','füge 4 an Stelle 1 von [z] ein','lösche 3 aus [z]'],a:['4,5,9'],h:'Nach dem Einfügen: 4, 5, 2, 9. Dann wird das Element an Stelle 3 gelöscht.'},
+ {mc:1,q:'Eine Pulsuhr misst 60 Werte. Warum speicherst du sie in einer Liste statt in 60 Variablen?',o:['Listen brauchen weniger Speicher als Variablen.','Eine Schleife kann alle Werte nacheinander verarbeiten, egal wie viele es sind.','Variablen können keine Zahlen speichern.','Snap! erlaubt höchstens 10 Variablen.'],a:[1],h:'Denk an „für jedes Element“ und an „Länge von“.'},
+ {q:'Bubble-Sort: Wie sieht <code>5, 1, 4, 2</code> nach dem ersten vollständigen Durchlauf aus?',a:['1,4,2,5'],h:'5 wandert Schritt für Schritt nach hinten: 1 5 4 2 → 1 4 5 2 → 1 4 2 5.'},
+ {q:'Sortiertes Einfügen: An welcher Stelle wird 10 in die Liste <code>3, 7, 12, 20</code> eingefügt?',a:['3'],h:'Suche das erste Element, das größer als 10 ist. Seine Position ist die Einfügestelle.'},
+ {q:'Ein Attention-Tracker speichert alle 0,1 Sekunden eine Position (x y). Nach 8 Sekunden: Welche Länge hat die Liste?',a:['80'],h:'Pro Sekunde 10 Elemente. Jedes Element ist eine Liste aus zwei Zahlen – zählt aber als ein Element.'},
+ {mc:1,q:'Welcher Block liefert <b>wahr</b>, wenn der Song „Nebel“ in der Liste playlist vorkommt?',o:['Element (Nebel) von playlist','playlist enthält (Nebel)','Länge von (Nebel)','füge (Nebel) zu playlist hinzu'],a:[1],h:'Gesucht ist ein Prädikat – ein Block mit spitzen Enden, der wahr oder falsch liefert.'}
+];
+$('#checkTasks').innerHTML=CHECK.map((t,i)=>`<div class="task${store.solved['c'+i]?' done':''}" id="ct${i}"><div class="n">Aufgabe ${i+1}</div><p>${t.q}</p>${t.code?blocks(t.code):''}${t.mc?'<div class="opts">'+t.o.map((o,j)=>`<label><input type="radio" name="mc${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')+'</div><div class="row" style="margin-top:8px">':'<div class="row"><input aria-label="Antwort zu Aufgabe '+(i+1)+'">'}<button data-c="${i}">Prüfen</button></div><div class="fb"></div><details><summary>Hilfe</summary><p>${t.h}</p></details></div>`).join('');
+$('#checkTasks').addEventListener('click',e=>{const i=e.target.dataset.c;if(i===undefined)return;const t=CHECK[i],box=$('#ct'+i),fb=box.querySelector('.fb');let ok;
+ if(t.mc){const s=box.querySelector('input:checked');if(!s){fb.className='fb bad';fb.textContent='Wähle eine Antwort aus.';return}ok=t.a.includes(+s.value)}
+ else ok=t.a.map(norm).includes(norm(box.querySelector('input').value));
+ fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'Richtig!':'Noch nicht – schau in die Hilfe.';if(ok){box.classList.add('done');solve('c'+i)}});
+$('#checkTasks').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='radio')e.target.parentNode.querySelector('button').click()});
+
+/* ---------- Puzzles ---------- */
+const PZ=[
+ {t:'Durchschnittspuls',d:'Die Liste puls enthält Messwerte einer Pulsuhr. Das Skript soll den Durchschnitt berechnen und sagen.',l:['setze [summe] auf 0','für jedes (wert) in (puls)','  ändere [summe] um (wert)','setze [schnitt] auf ((summe) / (Länge von (puls)))','sage (schnitt)']},
+ {t:'Mausbewegung abspielen',d:'Die Liste positionen enthält (x y)-Listen. Das Sprite soll die Bewegung nachfahren und dabei eine Linie zeichnen.',l:['gehe zu x: (Element 1 von (Element 1 von positionen)) y: (Element 2 von (Element 1 von positionen))','Stift runter','für i = 2 bis (Länge von (positionen))','  setze [punkt] auf (Element (i) von (positionen))','  gleite 0.2 Sek. zu x: (Element 1 von (punkt)) y: (Element 2 von (punkt))','Stift hoch']},
+ {t:'Freie Kinoplätze zählen',d:'saal ist eine Liste von Reihen; in jeder Reihe steht 0 für frei und 1 für belegt. Gezählt werden alle freien Plätze.',l:['setze [frei] auf 0','für jedes (reihe) in (saal)','  für jedes (platz) in (reihe)','    falls <(platz) = 0>','      ändere [frei] um 1','sage (verbinde (frei) [ Plätze frei])']}
+];
+const shuf=a=>{let b;do{b=a.map((x,i)=>i).sort(()=>Math.random()-.5)}while(b.every((x,i)=>x===i));return b};
+const pzState=PZ.map(p=>shuf(p.l));
+const drawPz=k=>{const p=PZ[k],o=pzState[k];const el=$('#pz'+k+' ol');
+ el.innerHTML=o.map((li,pos)=>{const line=p.l[li];const ind=line.match(/^ */)[0].length;return`<li><span class="code ${cat(line)}" style="margin-left:${ind*8}px">${esc(line.trim())}</span><button data-k="${k}" data-p="${pos}" data-d="-1" aria-label="nach oben">↑</button><button data-k="${k}" data-p="${pos}" data-d="1" aria-label="nach unten">↓</button></li>`}).join('')};
+$('#pzs').innerHTML=PZ.map((p,k)=>`<div class="pz${store.solved['p'+k]?' done':''}" id="pz${k}"><h3>${p.t}</h3><p>${p.d}</p><ol></ol><div class="row"><button data-chk="${k}">Reihenfolge prüfen</button><button class="ghost" data-mix="${k}">Neu mischen</button></div><div class="fb"></div></div>`).join('');
+PZ.forEach((p,k)=>drawPz(k));
+$('#pzs').addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.d){const k=+d.k,p=+d.p,q=p+ +d.d,o=pzState[k];if(q<0||q>=o.length)return;[o[p],o[q]]=[o[q],o[p]];drawPz(k);$('#pz'+k).querySelectorAll('li button')[q*2+(+d.d>0?1:0)].focus()}
+ if(d.mix){const k=+d.mix;pzState[k]=shuf(PZ[k].l);drawPz(k);$('#pz'+k+' .fb').textContent=''}
+ if(d.chk){const k=+d.chk,o=pzState[k],box=$('#pz'+k);let n=0;box.querySelectorAll('li').forEach((li,i)=>{const ok=PZ[k].l[o[i]]===PZ[k].l[i];li.className=ok?'ok':'bad';n+=ok});
+  const fb=box.querySelector('.fb');const all=n===o.length;fb.className='fb '+(all?'ok':'bad');fb.textContent=all?'Perfekt – das Skript funktioniert!':`${n} von ${o.length} Blöcken stehen richtig.`;if(all){box.classList.add('done');solve('p'+k)}}});
+
+/* ---------- Bubble-Sort ---------- */
+let B={};
+const bInit=()=>{const v=$('#bIn').value.split(/[,;\s]+/).filter(x=>x!=='').map(Number).filter(x=>!isNaN(x)).slice(0,12);B={a:v.length>1?v:[7,3,9,1,5],j:0,end:0,pass:1,c:0,s:0,swapped:false,done:false,last:null};B.end=B.a.length-1;bDraw()};
+const bDraw=()=>{const m=Math.max(...B.a.map(Math.abs),1);$('#bars').innerHTML=B.a.map((x,i)=>{let c='bar';if(B.done||i>B.end)c+=' fix';else if(B.last&&B.last.i.includes(i))c+=B.last.sw?' sw':' cmp';return`<div class="${c}" style="height:${Math.max(12,Math.abs(x)/m*100)}%">${x}</div>`}).join('');$('#sP').textContent=B.pass;$('#sC').textContent=B.c;$('#sS').textContent=B.s};
+const bStep=()=>{if(B.done)return;const a=B.a,j=B.j;B.c++;let sw=false;if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];B.s++;sw=true;B.swapped=true}
+ B.last={i:[j,j+1],sw};$('#bLog').textContent=`Vergleiche Element ${j+1} und ${j+2}: `+(sw?'vertauscht.':'bleibt.');B.j++;
+ if(B.j>=B.end){if(!B.swapped||B.end<=1){B.done=true;$('#bLog').textContent+=` Durchlauf ${B.pass} beendet`+(B.swapped?'. Liste sortiert.':' ohne Vertauschung → Abbruch, Liste sortiert.')}else{$('#bLog').textContent+=` Durchlauf ${B.pass} beendet.`;B.end--;B.j=0;B.pass++;B.swapped=false}}bDraw()};
+$('#bNew').onclick=bInit;$('#bStep').onclick=bStep;
+$('#bPass').onclick=()=>{const p=B.pass;while(!B.done&&B.pass===p)bStep()};
+$('#bAll').onclick=()=>{while(!B.done)bStep()};
+$('#bChk').onclick=()=>{const ok=$('#bAns').value.trim()==='6';const fb=$('#bFb');fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'Richtig: 6 Vertauschungen.':'Noch nicht – zähle die roten Schritte im Simulator.';if(ok){$('#bQ').classList.add('done');solve('b')}};
+bInit();
+
+/* ---------- Snap!-Aufgaben ---------- */
+const ST=[
+ {lv:1,t:'Playlist-Shuffle',ctx:'Musik',a:['Lege eine Variable playlist an und fülle sie mit fünf Songtiteln.','Beim Drücken von n fragt das Sprite nach einem neuen Titel und hängt ihn an.','Beim Drücken von z sagt das Sprite einen zufällig gewählten Titel.','Beim Drücken von l wird der zuletzt hinzugefügte Titel gelöscht.'],h:['Für die Zufallsauswahl brauchst du eine Zufallszahl zwischen 1 und der Länge der Liste.','Der zuletzt hinzugefügte Titel steht an Position „Länge von playlist“ – in Snap! gibt es dafür auch die Option „letztes“.'],s:['wenn Taste [z] gedrückt','  sage (Element (Zufallszahl von 1 bis (Länge von (playlist))) von (playlist)) für 2 Sek.','wenn Taste [l] gedrückt','  lösche (Länge von (playlist)) aus [playlist]']},
+ {lv:1,t:'Pulswerte auswerten',ctx:'Sport & Medizin',a:['Lege eine Liste puls mit mindestens acht Messwerten an (z. B. 72, 75, 90, 118, 132, 141, 128, 96).','Berechne den Durchschnitt (siehe Puzzle) und den höchsten Wert.','Zähle, wie viele Werte über 120 liegen.'],h:['Für das Maximum: Starte mit dem ersten Element als „bisher größter Wert“ und vergleiche jedes weitere damit.','Zum Zählen brauchst du eine zweite Variable, die bei jedem Treffer um 1 erhöht wird.'],s:['setze [max] auf (Element 1 von (puls))','setze [hoch] auf 0','für jedes (wert) in (puls)','  falls <(wert) > (max)>','    setze [max] auf (wert)','  falls <(wert) > 120>','    ändere [hoch] um 1','sage (verbinde [Max: ] (max) [, über 120: ] (hoch))']},
+ {lv:2,t:'Feinstaub-Messstation',ctx:'Umwelt',a:['Die Liste pm10 enthält Tageswerte einer Messstation für 14 Tage.','Ermittle, an welchem Tag (Index!) der höchste Wert gemessen wurde.','Erzeuge eine zweite Liste ueberschreitungen, in die alle Tagesnummern kommen, an denen der Grenzwert 50 überschritten wurde.','Zeichne die Werte mit dem Stift als Balkendiagramm.'],h:['Für den Tag des Maximums brauchst du eine Zählschleife „für i = 1 bis Länge“, damit du den Index kennst.','Balken: Gehe für Tag i zu x = −200 + i·25, y = −150, Stift runter, ändere y um den Messwert, Stift hoch.'],s:['setze [ueberschreitungen] auf (Liste)','setze [tagMax] auf 1','für i = 1 bis (Länge von (pm10))','  falls <(Element (i) von (pm10)) > (Element (tagMax) von (pm10))>','    setze [tagMax] auf (i)','  falls <(Element (i) von (pm10)) > 50>','    füge (i) zu [ueberschreitungen] hinzu']},
+ {lv:2,t:'Lauftagebuch als Tabelle',ctx:'Sport',a:['Speichere jeden Lauf als Liste (Datum Kilometer Minuten) in der Liste laeufe – also eine Liste von Listen.','Lass dir die Liste als Tabelle anzeigen (Rechtsklick auf die Listenanzeige).','Berechne die Gesamtkilometer.','Ergänze jede Zeile um eine vierte Spalte: die Pace in Minuten pro Kilometer.'],h:['Gesamtkilometer: Durchlaufe laeufe; für jeden Lauf brauchst du Element 2 von lauf.','Eine Spalte ergänzt du mit „füge (Minuten / Kilometer) zu lauf hinzu“ – lauf ist die innere Liste.'],s:['setze [summe] auf 0','für jedes (lauf) in (laeufe)','  ändere [summe] um (Element 2 von (lauf))','  füge ((Element 3 von (lauf)) / (Element 2 von (lauf))) zu (lauf) hinzu','sage (verbinde (summe) [ km gesamt])']},
+ {lv:2,t:'Highscore-Tabelle',ctx:'Spiele',a:['highscores ist eine Liste von Einträgen (Name Punkte), absteigend nach Punkten sortiert.','Schreibe einen eigenen Block „trage (name) mit (punkte) ein“, der den neuen Eintrag an der richtigen Stelle einfügt (sortiertes Einfügen!).','Die Tabelle soll nie mehr als 5 Einträge haben.'],h:['Suche die erste Position, deren Punkte kleiner sind als die neuen Punkte. Gibt es keine, kommt der Eintrag ans Ende.','Nach dem Einfügen: Falls Länge > 5, lösche das letzte Element.'],s:['setze [pos] auf ((Länge von (highscores)) + 1)','für i = 1 bis (Länge von (highscores))','  falls <<(Element 2 von (Element (i) von (highscores))) < (punkte)> und <(pos) > (Länge von (highscores))>>','    setze [pos] auf (i)','füge (Liste (name) (punkte)) an Stelle (pos) von [highscores] ein','falls <(Länge von (highscores)) > 5>','  lösche (letztes) aus [highscores]']},
+ {lv:3,t:'Kinosaal-Reservierung',ctx:'Alltag',a:['Erzeuge saal als 5 × 8-Tabelle: 5 Reihen mit je 8 Plätzen, alle 0 (frei).','Ein Klick auf einen Platz-Klon reserviert ihn: Der Wert wird durch 1 ersetzt und das Kostüm wechselt.','Zeige jederzeit die Zahl freier Plätze an (siehe Puzzle).','Profi: Finde automatisch zwei nebeneinanderliegende freie Plätze.'],h:['Erzeugen: Zwei verschachtelte Schleifen – außen 5-mal eine leere Reihe anlegen, innen 8-mal 0 anhängen, dann die Reihe an saal anhängen.','Ersetzen: ersetze Element (platz) von (Element (reihe) von saal) durch 1. Jeder Klon merkt sich reihe und platz in „nur für dieses Objekt“-Variablen.'],s:['setze [saal] auf (Liste)','wiederhole 5 mal','  setze [reihe] auf (Liste)','  wiederhole 8 mal','    füge 0 zu [reihe] hinzu','  füge (reihe) zu [saal] hinzu','ersetze Element (p) von (Element (r) von (saal)) durch 1']},
+ {lv:3,t:'Malprogramm mit Rückgängig',ctx:'Kreativ',a:['Solange die Maustaste gedrückt ist, wird alle 0,05 Sekunden die Mausposition in der Liste strich gespeichert.','Beim Loslassen kommt der fertige strich als Element in die Liste bild (Liste von Listen von Listen!).','Taste z (Rückgängig) löscht den letzten Strich und zeichnet das ganze Bild aus der Liste neu.'],h:['Neu zeichnen heißt: Bühne wischen, dann für jeden strich in bild zum ersten Punkt gehen, Stift runter, alle Punkte anfahren, Stift hoch.','Achtung: Setze strich nach dem Speichern auf eine NEUE leere Liste – sonst zeigen alle Elemente von bild auf dieselbe Liste.'],s:['wenn Taste [z] gedrückt','  lösche (letztes) aus [bild]','  wische','  für jedes (strich) in (bild)','    gehe zu x: (Element 1 von (Element 1 von (strich))) y: (Element 2 von (Element 1 von (strich)))','    Stift runter','    für jedes (punkt) in (strich)','      gehe zu x: (Element 1 von (punkt)) y: (Element 2 von (punkt))','    Stift hoch']}
+];
+const drawST=l=>{$('#snapTasks').innerHTML=ST.map((t,i)=>({t,i})).filter(o=>!l||o.t.lv===l).map(({t,i})=>`<article class="st"><header><h3>${t.t}</h3><span class="lv" aria-label="Niveau ${t.lv}">${'★'.repeat(t.lv)}</span></header><div class="ctx">Kontext: ${t.ctx}</div><ol>${t.a.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${t.h.map((h,j)=>`<details><summary>Hilfe ${j+1}</summary><p>${esc(h)}</p></details>`).join('')}<details><summary>Lösungsidee (Ausschnitt)</summary>${blocks(t.s)}</details><label class="chk"><input type="checkbox" data-st="${i}" ${store.solved['s'+i]?'checked':''}> Erledigt und als XML gespeichert</label></article>`).join('')};
+drawST(0);
+$('#lvF').addEventListener('click',e=>{const l=e.target.dataset.l;if(l===undefined)return;$('#lvF').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));drawST(+l)});
+$('#snapTasks').addEventListener('change',e=>{const i=e.target.dataset.st;if(i===undefined)return;if(e.target.checked)solve('s'+i);else{delete store.solved['s'+i];save();updProg()}});
+
+/* ---------- Projekte ---------- */
+const PJ=[
+ {t:'Attention Tracking',u:'6_projekte_01_attentiontracking',L:5,tags:['Listen','Stift','Daten'],d:'Solange die Maustaste gedrückt ist, landet alle 0,1 s die Mausposition in einer Liste. Beim Abspielen entsteht der Blickpfad als Linie mit Punkten.',x:'Heatmap: Punkte werden größer oder farbiger, wo die Maus länger verweilt.',f:['Wie hast du die Koordinaten gespeichert – zwei Listen oder eine Liste von (x y)-Listen? Begründe.','Wo wird Eye- und Mousetracking in Werbung, Webdesign oder Medizin eingesetzt?','Welche Daten fallen dabei über eine Person an, und wer darf sie auswerten?']},
+ {t:'Internet',u:'6_projekte_02_internet',L:1,tags:['Netzwerk','MQTT'],d:'Snap!-Programme tauschen über einen MQTT-Broker Texte und Zahlen aus – nach dem Prinzip Abonnieren und Veröffentlichen (Publish/Subscribe).',x:'Ein eigenes Thema, Test mit einer zweiten Person an einem anderen Ort, Nachrichtenverlauf als Liste.',f:['Erkläre Broker, Topic, Publish und Subscribe an deinem Programm.','Warum kann man mit dem Topic # alle Nachrichten mitlesen – und was folgt daraus für die Sicherheit?','Wo steckt MQTT im Alltag (Smart Home, Industrie, Sensoren)?']},
+ {t:'Smart Home',u:'6_projekte_03_smarthome',L:2,tags:['Netzwerk','MQTT','Ereignisse'],d:'Ein virtuelles Haus, dessen Lampe per Nachricht an das Thema haus1 ein- und ausgeschaltet wird.',x:'Weitere Geräte (Rollladen, Heizung, Tür), Rückmeldung der Geräte und ein Protokoll mit Zeitstempel als Liste.',f:['Wie sieht dein Protokoll als Liste aus – was steht in einem Element?','Welche Vorteile und welche Risiken hat ein vernetztes Zuhause?','Warum sollte das Thema geheim sein?']},
+ {t:'Chatprogramm',u:'6_projekte_04_chatprogramm',L:4,tags:['Listen','Netzwerk','MQTT'],d:'Nickname und Kanal eingeben, verbinden, chatten: Eingehende Nachrichten werden in einer Liste gesammelt, die letzten zwölf werden angezeigt.',x:'Nachrichten als Liste (Absender Zeit Text), Teilnehmerliste, Sprachausgabe neuer Nachrichten.',f:['Wie sorgst du dafür, dass nur die letzten zwölf Nachrichten angezeigt werden?','Welche Vorteile hat eine Nachricht als Liste aus Absender, Zeit und Text?','Was unterscheidet deinen Chat von Messengern mit Ende-zu-Ende-Verschlüsselung?']},
+ {t:'Roboter',u:'6_projekte_05_roboter',L:4,tags:['Listen','Klonen','Steuerung'],d:'Ein Roboterarm mit zwei Gelenken und Magnet wird per Tastatur gesteuert. Positionen werden gespeichert und als Bewegungsablauf wieder abgespielt.',x:'Mehrere Bewegungsabläufe, einzelne Positionen ersetzen, Geschwindigkeit einstellen, Kollisionswarnung.',f:['Welche Werte bilden eine gespeicherte Position, und wie liegen sie in der Liste?','Wie werden Industrieroboter in der Praxis „geteacht“?','Welche Folgen hat Automatisierung für Arbeitsplätze?']},
+ {t:'Wetterstation',u:'6_projekte_06_wetterstation',L:5,tags:['Listen','Daten','CSV'],d:'Echte Messdaten des Deutschen Wetterdienstes (CSV) werden in Snap! importiert und als Diagramm oder Auswertung dargestellt.',x:'Eigene Warnschwellen (Hitze, Starkregen), Vergleich zweier Stationen, Monatsmittelwerte.',f:['Wie sieht die importierte CSV-Datei in Snap! aus (Zeilen, Spalten)?','Welche Auswertung hast du programmiert, und was zeigt sie?','Wie helfen automatische Messnetze bei Unwetter- und Hochwasserwarnungen?']},
+ {t:'Containerterminal',u:'6_projekte_07_containerterminal',L:2,tags:['Klonen','Funktionen','Logistik'],d:'Ein Kran lädt Container mit zufälligem Zielort vom Schiff auf den passenden Lkw. Container sind Klone, ein Hilfsblock findet das oberste Objekt.',x:'Hochregallager oder Paketsortieranlage, bei der eine Liste die Belegung der Lagerplätze verwaltet.',f:['Wie hast du die Lagerplätze als Liste (oder Tabelle) modelliert?','Was ist der Unterschied zwischen Prozedur und Funktion in deinem Projekt?','Wie arbeiten automatisierte Häfen wie Hamburg-Altenwerder?']},
+ {t:'Barcode-Scanner',u:'6_projekte_08_barcodescanner',L:5,tags:['Listen','Codierung','Algorithmus'],d:'Ein Lichtpunkt fährt über einen EAN-8-Code, speichert die Farbwechsel in einer Liste, berechnet daraus Balkenbreiten und übersetzt je vier Balken in eine Ziffer.',x:'Codes erkennen, die auf dem Kopf stehen; Prüfziffer berechnen; EAN-13.',f:['Wie wird aus der Liste der Farbwechsel eine Liste der Balkenbreiten?','Wie funktioniert die Prüfziffer, und welche Fehler erkennt sie?','Welche Gefahren bergen QR-Codes (z. B. gefälschte Links)? Bezug zu LB 2 Codierung.']},
+ {t:'Onlinequiz „Snapoot!“',u:'6_projekte_09_snapoot',L:4,tags:['Listen','Netzwerk','MQTT','CSV'],d:'Eine Spielleitung schickt Fragen mit vier Antworten an alle Teilnehmenden. Die Antworten werden gezählt, eine Liste mit Spieler-IDs verhindert doppelte Abgaben.',x:'Balkendiagramm der Antworten, Zeitlimit, Punktestand, Mathequiz mit Zufallsaufgaben.',f:['Wie ist eine Nachricht aufgebaut (frage#…), und wie zerlegst du sie in eine Liste?','Wozu dient die Liste der Spieler-IDs?','Wie funktionieren kommerzielle Quiz-Apps, und welche Daten sammeln sie?']},
+ {t:'Wordle',u:'6_projekte_09_wordle',L:5,tags:['Listen','Spiele','CSV'],d:'Ein Fünf-Buchstaben-Wort in sechs Versuchen erraten. Nach jedem Versuch zeigt eine Bewertungsliste, welcher Buchstabe passt, nur enthalten ist oder fehlt.',x:'Nur gültige Wörter zulassen, Wort des Tages, Mehrspielermodus über einen Server.',f:['Wie arbeitet deine Bewertungsliste – und wie behandelst du doppelte Buchstaben?','Welche Startwörter sind sinnvoll, und warum? (Informationsgehalt)','Wie könnte ein Programm Wordle automatisch lösen?']}
+];
+const ALL=['Alle','Listen','Netzwerk','Klonen','CSV','Spiele'];
+let pjF='Alle';
+const drawPJ=()=>{$('#pjF').innerHTML=ALL.map(t=>`<button aria-pressed="${t===pjF}" data-t="${t}">${t}</button>`).join('');
+ $('#pjGrid').innerHTML=PJ.filter(p=>pjF==='Alle'||p.tags.includes(pjF)).map(p=>`<article class="pj"><h3>${p.t}</h3><div class="meter" aria-label="Listenanteil ${p.L} von 5">Listen ${[1,2,3,4,5].map(i=>`<i class="${i<=p.L?'on':''}"></i>`).join('')}</div><div class="tags">${p.tags.map(t=>`<span class="tag${t==='Listen'?' l':''}">${t}</span>`).join('')}</div><p>${esc(p.d)}</p><p><b>Weiterentwickeln:</b> ${esc(p.x)}</p><div class="lk"><a href="https://info-am-gym.de/algo/${p.u}.html">Projektseite öffnen</a></div></article>`).join('')};
+drawPJ();
+$('#pjF').addEventListener('click',e=>{if(e.target.dataset.t){pjF=e.target.dataset.t;drawPJ()}});
+
+/* ---------- Referat ---------- */
+const STEPS=[['Wählen','1 Doppelstunde','Projektseite lesen, zwei Projekte vergleichen, eines wählen, Steckbrief beginnen.'],['Nachbauen','1–2 Doppelstunden','Grundversion nach den Hilfen der Projektseite programmieren. Jede Stunde als XML sichern.'],['Weiterentwickeln','1–2 Doppelstunden','Mindestens eine eigene Erweiterung umsetzen, die Listen sinnvoll nutzt.'],['Vorbereiten','Hausaufgabe','Recherche zu den Leitfragen, Folien oder Handout, Live-Demo testen.'],['Vortragen','Termin','Referat mit Live-Demo, danach Fragen aus dem Kurs.']];
+$('#steps').innerHTML=STEPS.map((s,i)=>`<div><small>Schritt ${i+1} · ${s[1]}</small><b>${s[0]}</b>${s[2]}</div>`).join('');
+const AG=[['Einstieg: Problem aus dem Alltag',1],['Live-Demo der Grundversion',2],['Datenstruktur: Welche Listen, was steht in einem Element?',2],['Algorithmus an einem Skriptausschnitt erklären',2],['Eigene Weiterentwicklung zeigen',2],['Bezug zur echten Welt und Fazit',1]];
+$('#agenda').innerHTML=AG.map(a=>`<div class="r"><span>${a[0]}</span><span style="display:flex;gap:6px;align-items:center"><span class="t" style="width:${a[1]*40}px"></span>${a[1]} min</span></div>`).join('');
+$('#fP').innerHTML='<option value="">– bitte wählen –</option>'+PJ.map((p,i)=>`<option value="${i}">${p.t}</option>`).join('');
+const F=['fP','fZ','fL','fW','fG','fQ'];store.form=store.form||{};
+F.forEach(id=>{const el=$('#'+id);if(store.form[id])el.value=store.form[id];el.addEventListener('input',()=>{store.form[id]=el.value;save();if(id==='fP')showLF()})});
+const showLF=()=>{const i=$('#fP').value;$('#lf').innerHTML=i===''?'Wähle rechts im Steckbrief dein Projekt – dann erscheinen hier passende Leitfragen.':'<ol style="padding-left:20px;margin:0">'+PJ[i].f.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ol>'};showLF();
+$('#copy').onclick=async()=>{const lab=['Projekt','Ziel','Listen','Weiterentwicklung','Bezug zur echten Welt','Quellen'];const txt=F.map((id,k)=>lab[k]+': '+(id==='fP'?($('#fP').value===''?'':PJ[$('#fP').value].t):$('#'+id).value)).join('\n');
+ try{await navigator.clipboard.writeText(txt);$('#copyFb').textContent='Kopiert.'}catch(e){$('#copyFb').textContent='Kopieren nicht möglich – bitte Text markieren.'}};
+const RUB=[['Das Programm läuft in der Live-Demo ohne Fehler.',2],['Ich erkläre mindestens eine Liste: Was steht in einem Element, wie greife ich darauf zu?',3],['Ich erkläre einen Algorithmus (z. B. Schleife über die Liste) an einem Skriptausschnitt.',3],['Meine eigene Weiterentwicklung ist deutlich erkennbar.',3],['Ich stelle einen Bezug zu Technik, Gesellschaft oder Datenschutz her.',2],['Ich spreche frei und halte die Zeit ein.',2],['Ich kann Fragen zu meinem Code beantworten.',2],['Quellen sind angegeben, das Projekt ist als XML abgegeben.',1]];
+store.rub=store.rub||{};
+$('#rub').innerHTML=RUB.map((r,i)=>`<label><input type="checkbox" data-r="${i}" ${store.rub[i]?'checked':''}><span>${r[0]}</span><span class="pt">${r[1]} P.</span></label>`).join('');
+const rubSum=()=>{$('#rubT').textContent=RUB.reduce((s,r,i)=>s+(store.rub[i]?r[1]:0),0)};
+$('#rubM').textContent=RUB.reduce((s,r)=>s+r[1],0);rubSum();
+$('#rub').addEventListener('change',e=>{const i=e.target.dataset.r;store.rub[i]=e.target.checked;save();rubSum()});
+
+/* ---------- Hosting ---------- */
+const HS=[
+ {t:'Snap! Community-Site',u:'https://snap.berkeley.edu',w:'Offizielle Plattform der UC Berkeley',k:[['Konto','kostenlos, mit E-Mail-Bestätigung'],['Teilen','Projekt in der Cloud speichern → „Share“ erzeugt einen Link; „Publish“ macht es auf der Website sichtbar'],['Extra','Sammlungen (Collections) für Kursprojekte, auch gemeinsam bearbeitbar']],n:'Ideal für Live-Demos im Referat: Der Link öffnet das Projekt direkt im Präsentationsmodus.'},
+ {t:'GitHub + Snap!-Link',u:'https://github.com',w:'XML-Datei in einem Repository ablegen',k:[['Konto','kostenlos'],['Teilen','Link nach dem Muster snap.berkeley.edu/run#open: + Raw-Adresse der XML-Datei'],['Extra','Versionsverlauf, eigenes Portfolio, auch mit GitHub Pages']],n:'Funktioniert mit „raw.githubusercontent.com“-Links. Links von Google Drive oder Dropbox klappen meist nicht.'},
+ {t:'Eigene Snap!-Kopie auf GitLab Pages',u:'https://about.gitlab.com',w:'Snap! ist Open Source (GPL)',k:[['Konto','kostenlos'],['Teilen','Snap!-Quellcode und Projekt im selben Ordner veröffentlichen, Aufruf mit #open:Projekt.xml'],['Extra','Unabhängig vom Berkeley-Server, z. B. für eine Kurs-Galerie']],n:'Eher etwas für Fortgeschrittene oder als Lehrkraft-Lösung.'},
+ {t:'NetsBlox',u:'https://netsblox.org',w:'Snap!-Variante der Vanderbilt University',k:[['Konto','kostenlos'],['Teilen','Projekte in der NetsBlox-Cloud speichern und freigeben; Snap!-XML lässt sich importieren'],['Extra','Gemeinsames Bearbeiten wie in einem geteilten Dokument, Nachrichten zwischen Projekten, viele offene Datenquellen']],n:'Spannend für Chat, Smart Home, Snapoot! und Wetterstation.'},
+ {t:'TurtleStitch',u:'https://www.turtlestitch.org',w:'Snap!-basierte Plattform für Stickmuster',k:[['Konto','kostenlos'],['Teilen','Eigene Cloud- und Sharing-Plattform mit Galerie'],['Extra','Muster aus Code entwerfen und auf einer Stickmaschine sticken']],n:'Für Projekte mit Stiftgrafik – etwa das Malprogramm oder Attention Tracking als Stickmuster.'},
+ {t:'Snap! Forum',u:'https://forum.snap.berkeley.edu',w:'Bereich „Share your Projects“',k:[['Konto','kostenlos'],['Teilen','Projektlink posten und Rückmeldungen aus der Community erhalten'],['Extra','Hilfe bei Fragen zu Blöcken und Bibliotheken (englischsprachig)']],n:'Gut, um Feedback zu sammeln – nicht für Schulprojekte mit persönlichen Daten.'}
+];
+$('#hs').innerHTML=HS.map(h=>`<article class="h"><h3>${h.t}</h3><div class="sample" style="font-size:14px">${h.w}</div><div class="k">${h.k.map(k=>`<b>${k[0]}</b><span>${esc(k[1])}</span>`).join('')}</div><p style="margin:.3em 0">${esc(h.n)}</p><div style="margin-top:auto"><a href="${h.u}">${h.u.replace('https://','')}</a></div></article>`).join('');
+
+$('#progT').textContent=CHECK.length+PZ.length+1+ST.length;updProg();
+}
+</script>
+</body>
+</html>
