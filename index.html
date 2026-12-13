@@ -102,7 +102,7 @@ nav .prog b{color:var(--ctl)}
 
 <style>
 .blocks{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9;overflow-x:auto;margin:10px 0}
-.blocks div{white-space:pre}
+.blocks div{white-space:pre-wrap}
 .blocks div>span{border-radius:5px;padding:3px 7px;color:#fff}
 .sl,.vr,.vd,.rp,.pd{display:inline-block;line-height:1.45;margin:1px 2px;font-family:"JetBrains Mono",monospace;font-size:13px}
 .sl{background:#fff;color:#1b1d22;border-radius:10px;padding:0 7px}
@@ -130,6 +130,7 @@ nav .prog b{color:var(--ctl)}
 .opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
 .opts input{min-height:auto;margin-top:5px}
 details{margin-top:8px}
+.ix{border-collapse:collapse;margin:6px 0 10px;font-family:"JetBrains Mono",monospace;font-size:14px}.ix th,.ix td{border:1px solid var(--line);padding:3px 10px;text-align:center}.ix th{font-family:"Source Sans 3",sans-serif;font-weight:600;color:var(--mute);text-align:left}.ix tr:first-child td{color:var(--list);font-weight:700}
 summary{cursor:pointer;font-weight:600;color:var(--mute);padding:6px 0}
 </style>
 <section id="check"><div class="wrap">
@@ -327,7 +328,7 @@ const cat=l=>{const t=l.trim();
  if(/^(Stift|stempeln|wische|setze Stift)/.test(t))return'c-pen';
  if(/^(sage|denke|ziehe Kostüm|wechsle)/.test(t))return'c-look';
  return'c-op'};
-const VARS=new Set('item summe wert puls max hoch pm10 i tagMax lauf laeufe punkt positionen strich bild reihe saal platz frei schnitt playlist highscores name punkte pos p r z a ueberschreitungen'.split(' '));
+const VARS=new Set('zahlen item summe wert puls max hoch pm10 i tagMax lauf laeufe punkt positionen strich bild reihe saal platz frei schnitt playlist highscores name punkte pos p r z a ueberschreitungen'.split(' '));
 const OPN={'(':')','[':']','«':'»'};
 const rb=str=>{let i=0;
  const go=close=>{let out='',buf='';const flush=()=>{out+=esc(buf);buf=''};
@@ -404,15 +405,17 @@ const CHECK=[
  {q:'Wie sieht die Liste danach aus?',code:['setze [z] auf (Liste 5 2 9)','füge 4 an Stelle 1 von [z] ein','lösche 3 aus [z]'],a:['4,5,9'],h:'Nach dem Einfügen: 4, 5, 2, 9. Dann wird das Element an Stelle 3 gelöscht.'},
  {mc:1,q:'Eine Pulsuhr misst 60 Werte. Warum speicherst du sie in einer Liste statt in 60 Variablen?',o:['Listen brauchen weniger Speicher als Variablen.','Eine Schleife kann alle Werte nacheinander verarbeiten, egal wie viele es sind.','Variablen können keine Zahlen speichern.','Snap! erlaubt höchstens 10 Variablen.'],a:[1],h:'Denk an „für jedes Element“ und an „Länge von“.'},
  {q:'Bubble-Sort: Wie sieht <code>5, 1, 4, 2</code> nach dem ersten vollständigen Durchlauf aus?',a:['1,4,2,5'],h:'5 wandert Schritt für Schritt nach hinten: 1 5 4 2 → 1 4 5 2 → 1 4 2 5.'},
- {q:'Sortiertes Einfügen: An welcher Stelle wird 10 in die Liste <code>3, 7, 12, 20</code> eingefügt?',a:['3'],h:'Suche das erste Element, das größer als 10 ist. Seine Position ist die Einfügestelle.'},
+ {q:'Sortiertes Einfügen: Die Zahl 10 soll so in die Liste <b>zahlen</b> eingefügt werden, dass die Liste sortiert bleibt. Welche <b>Stellennummer</b> gehört in das Feld mit dem Fragezeichen?',code:['setze [zahlen] auf (Liste 3 7 12 20)','füge 10 an Stelle (?) von [zahlen] ein'],a:['3'],
+  near:{'3,7,10,12,20':'Die Liste stimmt! Gefragt ist aber nur die Zahl für das Feld „?“: An welcher Stelle steht die 10 jetzt?','2':'Fast: An Stelle 2 steht die 7. Die 10 muss <b>hinter</b> die 7.','4':'An Stelle 4 steht die 20. Die 10 muss aber <b>vor</b> die 12.','10':'10 ist der Wert, der eingefügt wird. Gesucht ist die Stellennummer.'},
+  h:'<b>Stufe 1:</b> Schreibe dir die Stellennummern über die Liste:<table class="ix"><tr><th>Stelle</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>Wert</th><td>3</td><td>7</td><td>12</td><td>20</td></tr></table><b>Stufe 2:</b> Zwischen welchen beiden Werten muss die 10 stehen?<br><b>Stufe 3:</b> Die 10 kommt zwischen 7 und 12. Sie bekommt die Stelle, an der bisher die 12 steht. Die 12 und die 20 rücken dabei eine Stelle nach hinten.'},
  {q:'Ein Attention-Tracker speichert alle 0,1 Sekunden eine Position (x y). Nach 8 Sekunden: Welche Länge hat die Liste?',a:['80'],h:'Pro Sekunde 10 Elemente. Jedes Element ist eine Liste aus zwei Zahlen – zählt aber als ein Element.'},
  {mc:1,q:'Welcher Block liefert <b>wahr</b>, wenn der Song „Nebel“ in der Liste playlist vorkommt?',o:['Element (Nebel) von playlist','playlist enthält (Nebel)','Länge von (Nebel)','füge (Nebel) zu playlist hinzu'],a:[1],h:'Gesucht ist ein Prädikat – ein Block mit spitzen Enden, der wahr oder falsch liefert.'}
 ];
 $('#checkTasks').innerHTML=CHECK.map((t,i)=>`<div class="task${store.solved['c'+i]?' done':''}" id="ct${i}"><div class="n">Aufgabe ${i+1}</div><p>${t.q}</p>${t.code?blocks(t.code):''}${t.mc?'<div class="opts">'+t.o.map((o,j)=>`<label><input type="radio" name="mc${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')+'</div><div class="row" style="margin-top:8px">':'<div class="row"><input aria-label="Antwort zu Aufgabe '+(i+1)+'">'}<button data-c="${i}">Prüfen</button></div><div class="fb"></div><details><summary>Hilfe</summary><p>${t.h}</p></details></div>`).join('');
 $('#checkTasks').addEventListener('click',e=>{const i=e.target.dataset.c;if(i===undefined)return;const t=CHECK[i],box=$('#ct'+i),fb=box.querySelector('.fb');let ok;
  if(t.mc){const s=box.querySelector('input:checked');if(!s){fb.className='fb bad';fb.textContent='Wähle eine Antwort aus.';return}ok=t.a.includes(+s.value)}
- else ok=t.a.map(norm).includes(norm(box.querySelector('input').value));
- fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'Richtig!':'Noch nicht – schau in die Hilfe.';if(ok){box.classList.add('done');solve('c'+i)}});
+ else {const v=norm(box.querySelector('input').value);ok=t.a.map(norm).includes(v);if(!ok&&t.near&&t.near[v]){fb.className='fb bad';fb.innerHTML=t.near[v];box.querySelector('details').open=true;return}}
+ fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'Richtig!':'Noch nicht – öffne die Hilfe.';if(ok){box.classList.add('done');solve('c'+i)}});
 $('#checkTasks').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='radio')e.target.parentNode.querySelector('button').click()});
 
 /* ---------- Puzzles ---------- */
