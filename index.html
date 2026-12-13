@@ -309,12 +309,15 @@ const drawLab=(n=pts.length,cur)=>{
  pts.forEach((p,i)=>{h+=`<circle cx="${p[0]}" cy="${-p[1]}" r="${i<n?7:5}" fill="${i<n?'#d94d11':'#f3b08f'}"/><text x="${p[0]+9}" y="${-p[1]-8}" font-size="12" fill="#333">${i+1}</text>`});
  if(cur)h+=`<circle cx="${cur[0]}" cy="${-cur[1]}" r="11" fill="none" stroke="#4a6cd4" stroke-width="4"/>`;
  svg.innerHTML=h;
- $('#rows').innerHTML=pts.map((p,i)=>`<tr${i===n-1&&cur?' style="background:#4a6cd455"':''}><th>${i+1}</th><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')||'<tr><td colspan="3" style="text-align:center;color:#8a8f99">leere Liste</td></tr>';
+ $('#rows').innerHTML=pts.map((p,i)=>`<tr${i===n-1&&cur?' style="background:#4a6cd455"':''}><th>${i+1}</th><td>${p[0]}</td><td${i===2?' style="outline:2px solid #f3761d;outline-offset:-2px;color:#f3761d;font-weight:700"':''}>${p[1]}</td></tr>`).join('')||'<tr><td colspan="3" style="text-align:center;color:#8a8f99">leere Liste</td></tr>';
  $('#len').textContent=pts.length;
  $('#tip').style.display=pts.length?'none':'block';
+ const say=$('#say'),q='<code>Element 2 von (Element 3 von positionen)</code>';
+ if(pts.length>=3){const p=pts[2];say.innerHTML=`Beispiel: ${q}<br>1. <code>Element 3 von positionen</code> holt die 3. Zeile, also die Liste <b>(${p[0]} ${p[1]})</b>.<br>2. <code>Element 2</code> davon ist die y-Koordinate: <b style="color:#f3761d">${p[1]}</b> – in der Tabelle orange markiert.`}
+ else say.innerHTML=`Beispiel: ${q} liefert die y-Koordinate des 3. Punkts. Die Liste hat aber erst ${pts.length} Element${pts.length===1?'':'e'} – klicke noch ${3-pts.length}-mal in die Bühne.`;
 };
 $('#stage').addEventListener('pointerdown',e=>{const r=svg.getBoundingClientRect();const x=Math.round((e.clientX-r.left)/r.width*480-240),y=Math.round(180-(e.clientY-r.top)/r.height*360);pts.push([x,y]);drawLab();
- if(pts.length>=3)$('#say').innerHTML=`<code>Element 2 von (Element 3 von positionen)</code> liefert gerade <b style="color:#f3761d">${pts[2][1]}</b>.`});
+});
 $('#undo').onclick=()=>{pts.pop();drawLab()};
 $('#clr').onclick=()=>{pts=[];drawLab()};
 let playing=0;
