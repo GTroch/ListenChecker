@@ -62,11 +62,26 @@ nav .prog b{color:var(--ctl)}
 .tbl th{color:#b9bcc4;font-weight:400}
 .tbl .box{max-height:260px;overflow:auto}
 .blk{display:inline-block;background:var(--list);color:#fff;border-radius:6px;padding:2px 8px;font-family:"JetBrains Mono",monospace;font-size:13px}
-.say{margin-top:10px;font-size:15px;color:#dfe1e5}
+.acc{margin-top:14px;border-top:1px solid #444a55;padding-top:12px;font-family:"Source Sans 3",sans-serif;font-size:16px;color:#dfe1e5}
+.acc .cap{margin-bottom:8px}
+.bo,.bi{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;border-radius:8px;padding:5px 8px;color:#fff;font-weight:600;border:3px solid transparent}
+.bo{background:#d94d11}.bi{background:#e8743f}
+.bv{background:#f3761d;border-radius:12px;padding:2px 9px;border:2px solid #fff6}
+.acc select{min-height:34px;padding:2px 6px;border-radius:12px;border:0;background:#fff;color:#1b1d22;font-weight:700}
+.acc .on1{border-color:#7ea0ff;box-shadow:0 0 0 3px #4a6cd4}
+.acc .on2{border-color:#ffd08a;box-shadow:0 0 0 3px #f3a01d}
+.acc .stp{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.acc .stp button{background:#3a3f4a}
+.acc .stp button.a1{background:#4a6cd4}.acc .stp button.a2{background:#d9820b}
+.res{background:#1d2027;border-radius:10px;padding:10px 12px;line-height:1.5}
+.mini{display:inline-flex;border:2px solid #4a6cd4;border-radius:6px;overflow:hidden;vertical-align:middle;font-family:"JetBrains Mono",monospace}
+.mini span{padding:2px 10px}.mini span+span{border-left:2px solid #4a6cd4}
+.mini .hit{background:#f3a01d;color:#1b1d22;font-weight:700}
+.big{font-family:Rubik,system-ui,sans-serif;font-weight:700;font-size:26px;color:#f3a01d}
 </style>
 <section id="labor"><div class="wrap">
 <h1>Listen sinnvoll einsetzen</h1>
-<p class="lead">Klicke in die Bühne: Jeder Klick hängt eine zweielementige Liste <span class="blk">(x y)</span> an die Liste <b>positionen</b> an. Rechts siehst du sie wie in Snap! in der Tabellenansicht – eine Zeile pro Element der äußeren Liste, eine Spalte pro Element der inneren Liste.</p>
+<p class="lead">Klicke in die Bühne: Jeder Klick hängt eine zweielementige Liste <span class="blk">(x y)</span> an die Liste <b>positionen</b> an. Rechts siehst du sie wie in Snap! als Tabelle: <b>Jede Zeile ist ein Punkt</b>, Spalte A ist seine x-, Spalte B seine y-Koordinate.</p>
 <div class="hero">
  <div>
   <div class="stage" id="stage"><span class="tip" id="tip">Klicke hier, um Positionen aufzuzeichnen</span><svg id="svg" viewBox="-240 -180 480 360" aria-label="Bühne"></svg></div>
@@ -75,7 +90,12 @@ nav .prog b{color:var(--ctl)}
  <div class="tbl">
   <div class="cap">Variable <b style="color:#fff">positionen</b> – Länge: <b id="len" style="color:var(--ctl)">0</b></div>
   <div class="box"><table><thead><tr><th></th><th>A (x)</th><th>B (y)</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <div class="say" id="say">Tipp: Wie greifst du auf die y-Koordinate des dritten Punkts zu? → <code>Element 2 von (Element 3 von positionen)</code></div>
+  <div class="acc">
+   <div class="cap">So holst du einen einzelnen Wert aus der Tabelle – wähle Zeile und Spalte:</div>
+   <div><span class="bo" id="bO">Element <select id="selC" aria-label="Spalte"><option value="1">1</option><option value="2" selected>2</option></select> von <span class="bi" id="bI">Element <select id="selR" aria-label="Zeile"></select> von <span class="bv">positionen</span></span></span></div>
+   <div class="stp"><button id="st1">① Zeile holen</button><button id="st2">② Wert holen</button></div>
+   <div class="res" id="res"></div>
+  </div>
  </div>
 </div>
 </div></section>
@@ -300,6 +320,20 @@ const blocks=ls=>'<div class="blocks">'+ls.map(l=>{const ind=l.match(/^ */)[0];r
 
 /* ---------- Listen-Labor ---------- */
 const svg=$('#svg');let pts=[];
+const A={r:3,c:2,s:0};
+const accUpd=()=>{const sr=$('#selR'),m=Math.max(pts.length,1);
+ if(sr.options.length!==m){sr.innerHTML=Array.from({length:m},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')}
+ if(A.r>m)A.r=m;sr.value=A.r;$('#selC').value=A.c;
+ $('#bI').className='bi'+(A.s===1?' on1':'');$('#bO').className='bo'+(A.s===2?' on2':'');
+ $('#st1').className=A.s>=1?'a1':'';$('#st2').className=A.s===2?'a2':'';
+ const P=pts[A.r-1],res=$('#res'),k=A.c===1?'x':'y';
+ if(!pts.length){res.innerHTML='Die Liste ist leer. Klicke zuerst ein paar Punkte in die Bühne.';return}
+ if(A.s===0){res.innerHTML='Snap! rechnet <b>von innen nach außen</b>: Zuerst wird der hellere, innere Block ausgewertet, danach der äußere. Klicke auf ①.';return}
+ const mini=`<span class="mini"><span${A.s===2&&A.c===1?' class="hit"':''}>${P[0]}</span><span${A.s===2&&A.c===2?' class="hit"':''}>${P[1]}</span></span>`;
+ let t=`<b style="color:#9db4ff">① Innerer Block:</b> Er holt <b>Zeile ${A.r}</b> aus der Tabelle – das ist Punkt ${A.r} auf der Bühne (blauer Ring). Das Ergebnis ist kein einzelner Wert, sondern wieder eine kleine Liste: ${mini}`;
+ if(A.s===2)t+=`<br><b style="color:#f3a01d">② Äußerer Block:</b> Aus dieser kleinen Liste nimmt er Element ${A.c}, also die ${k}-Koordinate: <span class="big">${P[A.c-1]}</span><br>Auf der Bühne zeigt die gestrichelte Linie: Punkt ${A.r} liegt bei ${k} = ${P[A.c-1]}.`;
+ else t+='<br>Klicke auf ②.';
+ res.innerHTML=t};
 const drawLab=(n=pts.length,cur)=>{
  let h='<rect x="-240" y="-180" width="480" height="360" fill="#fff"/>';
  for(let x=-200;x<=200;x+=40)h+=`<line x1="${x}" y1="-180" x2="${x}" y2="180" stroke="#eee"/>`;
@@ -307,19 +341,24 @@ const drawLab=(n=pts.length,cur)=>{
  const vis=pts.slice(0,n);
  if(vis.length>1)h+=`<polyline points="${vis.map(p=>p[0]+','+(-p[1])).join(' ')}" fill="none" stroke="#00a178" stroke-width="3"/>`;
  pts.forEach((p,i)=>{h+=`<circle cx="${p[0]}" cy="${-p[1]}" r="${i<n?7:5}" fill="${i<n?'#d94d11':'#f3b08f'}"/><text x="${p[0]+9}" y="${-p[1]-8}" font-size="12" fill="#333">${i+1}</text>`});
+ const P=pts[A.r-1];
+ if(A.s>=1&&P){h+=`<circle cx="${P[0]}" cy="${-P[1]}" r="14" fill="none" stroke="#4a6cd4" stroke-width="4"/>`}
+ if(A.s===2&&P){h+=`<line x1="-240" y1="0" x2="240" y2="0" stroke="#999"/><line x1="0" y1="-180" x2="0" y2="180" stroke="#999"/>`;
+  if(A.c===2)h+=`<line x1="0" y1="${-P[1]}" x2="${P[0]}" y2="${-P[1]}" stroke="#d9820b" stroke-width="3" stroke-dasharray="6 5"/><text x="${P[0]<0?6:-6}" y="${-P[1]+(P[1]>150?18:-8)}" text-anchor="${P[0]<0?'start':'end'}" font-size="16" font-weight="700" fill="#b86a00">y = ${P[1]}</text>`;
+  else h+=`<line x1="${P[0]}" y1="0" x2="${P[0]}" y2="${-P[1]}" stroke="#d9820b" stroke-width="3" stroke-dasharray="6 5"/><text x="${P[0]+6}" y="${P[1]>0?18:-8}" font-size="16" font-weight="700" fill="#b86a00">x = ${P[0]}</text>`}
  if(cur)h+=`<circle cx="${cur[0]}" cy="${-cur[1]}" r="11" fill="none" stroke="#4a6cd4" stroke-width="4"/>`;
  svg.innerHTML=h;
- $('#rows').innerHTML=pts.map((p,i)=>`<tr${i===n-1&&cur?' style="background:#4a6cd455"':''}><th>${i+1}</th><td>${p[0]}</td><td${i===2?' style="outline:2px solid #f3761d;outline-offset:-2px;color:#f3761d;font-weight:700"':''}>${p[1]}</td></tr>`).join('')||'<tr><td colspan="3" style="text-align:center;color:#8a8f99">leere Liste</td></tr>';
+ $('#rows').innerHTML=pts.map((p,i)=>{const row=A.s>=1&&i===A.r-1,cell=c=>A.s===2&&row&&A.c===c?' style="background:#f3a01d;color:#1b1d22;font-weight:700"':'';return`<tr style="${row?'background:#4a6cd466;':''}${i===n-1&&cur&&!row?'background:#ffffff14':''}"><th>${i+1}</th><td${cell(1)}>${p[0]}</td><td${cell(2)}>${p[1]}</td></tr>`}).join('')
  $('#len').textContent=pts.length;
  $('#tip').style.display=pts.length?'none':'block';
- const say=$('#say'),q='<code>Element 2 von (Element 3 von positionen)</code>';
- if(pts.length>=3){const p=pts[2];say.innerHTML=`Beispiel: ${q}<br>1. <code>Element 3 von positionen</code> holt die 3. Zeile, also die Liste <b>(${p[0]} ${p[1]})</b>.<br>2. <code>Element 2</code> davon ist die y-Koordinate: <b style="color:#f3761d">${p[1]}</b> – in der Tabelle orange markiert.`}
- else say.innerHTML=`Beispiel: ${q} liefert die y-Koordinate des 3. Punkts. Die Liste hat aber erst ${pts.length} Element${pts.length===1?'':'e'} – klicke noch ${3-pts.length}-mal in die Bühne.`;
+ accUpd();
 };
 $('#stage').addEventListener('pointerdown',e=>{const r=svg.getBoundingClientRect();const x=Math.round((e.clientX-r.left)/r.width*480-240),y=Math.round(180-(e.clientY-r.top)/r.height*360);pts.push([x,y]);drawLab();
 });
 $('#undo').onclick=()=>{pts.pop();drawLab()};
 $('#clr').onclick=()=>{pts=[];drawLab()};
+$('#selR').onchange=e=>{A.r=+e.target.value;drawLab()};$('#selC').onchange=e=>{A.c=+e.target.value;drawLab()};
+$('#st1').onclick=()=>{A.s=1;drawLab()};$('#st2').onclick=()=>{A.s=2;drawLab()};
 let playing=0;
 $('#play').onclick=()=>{if(playing||pts.length<2)return;playing=1;let i=1;drawLab(1,pts[0]);
  const t=setInterval(()=>{i++;drawLab(i,pts[i-1]);if(i>=pts.length){clearInterval(t);playing=0;setTimeout(()=>drawLab(),500)}},450)};
